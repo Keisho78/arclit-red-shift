@@ -428,3 +428,11 @@ dialog.zoom{width:100%;background:var(--mist)}.zoom .panel-head{border:none}.zoo
 .card .chain-shot.supply img.object{width:96%;height:96%;top:4%}
 .chain-modes button{min-width:40px}
 @media(max-width:360px){.chain-modes button:first-child{min-width:32px}}
+
+/* White pack shots. Keep the campaign and styling photography unchanged. */
+.photo:not(.worn),.mini .photo:not(.worn),.line .mini-img,.gallery .thumbs button{background-color:#fff}
+.photo:not(.worn):is(.p-watch,.p-veil) img.object,
+.gallery .rs-main>img:is([alt^="Iced-Out Watch 1"],[alt^="Iced-Out Watch 2"],[alt^="Iced-Out Watch 3"],[alt^="Iced-Out Watch 4"],[alt^="Iced-Out Watch 5"],[alt^="Rimless Glasses 1"],[alt^="Rimless Glasses 2"],[alt^="Rimless Glasses 3"],[alt^="Rimless Glasses 4"],[alt^="Rimless Glasses 5"]){filter:contrast(1.16);mix-blend-mode:normal}
+.photo.p-rs05 img.object,.rs-main.concept img{filter:none;mix-blend-mode:normal}
+.card .photo.supply+.new{top:0;left:0;padding:2px 4px}
+.gallery .rs-main:has(>img[alt^="Block 43mm"]){aspect-ratio:1}
