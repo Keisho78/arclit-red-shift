@@ -124,7 +124,7 @@ const info={size:['サイズガイド','チェーンはひもを首に沿わせ�
 function gallery(p){
  if(p.feature)return chainGallery(p)
  let k=p.pics[photoNo]
- return `<div class="mainpic rs-main ${["tennis3","tennis8","tennis5","tennis9"].includes(k)?"duo-photo":""} ${p.live||p.supplier?'':'concept'}">${pic(k,p.name+' '+(photoNo+1),'',false)}${p.pics.length>1?'<div class="rs-pair"><button data-step="-1" aria-label="前の画像">'+icon('prev')+'</button><button data-step="1" aria-label="次の画像">'+icon('next')+'</button></div>':''}</div>`+(p.pics.length>1?`<div class="thumbs">${p.pics.map((k,i)=>`<button data-shot="${i}" aria-label="画像${i+1}" aria-pressed="${i===photoNo}">${pic(k,'')}</button>`).join('')}</div>`:'')
+ return `<div class="mainpic rs-main ${p.views?"view-set":""} ${["tennis3","tennis8","tennis5","tennis9"].includes(k)?"duo-photo":""} ${p.live||p.supplier?'':'concept'}">${pic(k,p.name+' '+(p.views?.[photoNo]||photoNo+1),'',false)}${p.pics.length>1?'<div class="rs-pair"><button data-step="-1" aria-label="前の画像">'+icon('prev')+'</button><button data-step="1" aria-label="次の画像">'+icon('next')+'</button></div>':''}</div>`+(p.pics.length>1?`<div class="thumbs">${p.pics.map((k,i)=>`<button data-shot="${i}" aria-label="${esc(p.views?.[i]||'画像'+(i+1))}" aria-pressed="${i===photoNo}">${pic(k,'')}</button>`).join('')}</div>`:'')
 }
 function showPhoto(i){if(!$('.gallery'))return;
  const focused=active.feature&&$('.gallery').contains(document.activeElement)?document.activeElement.dataset:null

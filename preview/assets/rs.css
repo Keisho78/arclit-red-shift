@@ -436,3 +436,10 @@ dialog.zoom{width:100%;background:var(--mist)}.zoom .panel-head{border:none}.zoo
 .photo.p-rs05 img.object,.rs-main.concept img{filter:none;mix-blend-mode:normal}
 .card .photo.supply+.new{top:0;left:0;padding:2px 4px}
 .gallery .rs-main:has(>img[alt^="Block 43mm"]){aspect-ratio:1}
+
+/* Separate square supplier photos from portrait lookbook images. */
+.gallery .mainpic.rs-main.view-set{aspect-ratio:1}
+.gallery .view-set+.thumbs{gap:7px;justify-content:center}
+.gallery .view-set+.thumbs button{aspect-ratio:1;width:clamp(48px,15vw,68px);padding:2px}
+.gallery .view-set+.thumbs img{object-fit:contain}
+.gallery .view-set .rs-pair button{background:#fffffff0;color:#111;border:1px solid #1112;box-shadow:none}
