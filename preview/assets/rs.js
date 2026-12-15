@@ -287,6 +287,10 @@ async function sync(action,idx,by){
 function route(){
  clearTimeout(timer);$("#status").classList.remove("on")
  dockObserver?.disconnect();close();let [k,a,variant]=location.hash.slice(1).split('/')
+ if(preview && k==='item' && a==='rs21'){
+  k='shop';a='earrings'
+  history.replaceState(history.state,'',dest(k,a))
+ }
  if(!preview){
   if(site.page==='page'&&location.pathname.endsWith('/pages/catalog'))site.page='list-collections'
   if(site.page==='collection'||site.page==='list-collections'){a=categories.includes(k)?k:site.category;k='shop'}
