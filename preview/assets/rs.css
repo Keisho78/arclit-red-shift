@@ -443,3 +443,8 @@ dialog.zoom{width:100%;background:var(--mist)}.zoom .panel-head{border:none}.zoo
 .gallery .view-set+.thumbs button{aspect-ratio:1;width:clamp(48px,15vw,68px);padding:2px}
 .gallery .view-set+.thumbs img{object-fit:contain}
 .gallery .view-set .rs-pair button{background:#fffffff0;color:#111;border:1px solid #1112;box-shadow:none}
+
+/* Frame pendant close-ups without resampling the source. */
+.photo.p-rs04 img.object,.rs-main[data-photo="rs04-view2"]>img{scale:1.26;transform-origin:50% 55%}
+.photo.p-rs05 img.object,.rs-main[data-photo="rs05"]>img{scale:1.27;transform-origin:50% 100%}
+.photo.p-rs06 img.object,.rs-main[data-photo="rs06"]>img{scale:1.34;transform-origin:50% 100%}
