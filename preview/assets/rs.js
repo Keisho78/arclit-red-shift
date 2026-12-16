@@ -230,6 +230,7 @@ function panel(title,html,kind=''){
  if(!dialog.open)dialog.showModal()
  document.body.classList.add('locked');update();drawer.querySelector('input,button,a')?.focus()
 }
+const quickItem=()=>active.colourGalleries?colour(active,chosen[0]):active
 const mini=p=>forId(p,'mini')+'<div class="mini-img">'+photo(p)+'</div><div>'+esc(p.name)+'<br><small>'+money(p.price)+'</small></div>'+icon('next')+'</a>'
 function search(q){
  let keys=q.trim().toLowerCase().split(/\s+/)
@@ -324,7 +325,7 @@ document.addEventListener('click',e=>{
  if(d.info&&info[d.info]&&el.closest('#order')&&dialog.open){let note=$('#quick-guide');if(note)note.remove();else el.closest('#order').insertAdjacentHTML('beforeend','<p id="quick-guide" class="rs-note">'+info.size[1]+'</p>');return}
  if(d.info&&info[d.info])panel('Guide','<div class="info"><h3>'+info[d.info][0]+'</h3><p>'+info[d.info][1]+'</p></div>')
  if(d.length!==undefined){$('.lengths button[aria-pressed=true]')?.focus({preventScroll:true});$('.tennis .buybox').scrollIntoView({block:'start'})}
- if(d.quick){priorSelection={active,chosen,photoNo};select(item(d.quick),d.variant);panel('Quick shop',mini(active)+'<div id="order">'+order(active)+'</div>')}
+ if(d.quick){priorSelection={active,chosen,photoNo};select(item(d.quick),d.variant);panel('Quick shop',mini(quickItem())+'<div id="order">'+order(active)+'</div>')}
  if(d.mode)switchChainPhotos(d.mode)
  if(d.step)showPhoto(photoNo+Number(d.step))
  if(d.shot)showPhoto(Number(d.shot))
@@ -333,6 +334,8 @@ document.addEventListener('click',e=>{
  if(d.set){while(chosen.length<+d.set)chosen.push(chosen[0]);chosen.length=+d.set}
  else{chosen[+d.row]=+d.choice;if(active.id!=='tennis'&&active.pics.length>1&&!dialog.open)showPhoto(active.colourGalleries?photoNo:(active.variantShots?.[+d.choice]??+d.choice))}
  let box=el.closest('#order');box.innerHTML=order(active)
+ if(dialog.open&&active.colourGalleries)dialog.querySelector('.mini').outerHTML=mini(quickItem())
+ if(active.colourGalleries&&d.choice!=null)box.querySelector('[data-choice="'+d.choice+'"]').focus({preventScroll:true})
  if(active.feature){
   $('.chain-dock small').textContent=box.querySelector('.amt').firstChild.textContent
   const sel=d.set?'[data-set="'+d.set+'"]':'[data-row="'+d.row+'"][data-choice="'+d.choice+'"]'
