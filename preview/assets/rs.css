@@ -465,3 +465,5 @@ dialog.zoom{width:100%;background:var(--mist)}.zoom .panel-head{border:none}.zoo
 .gallery .view-set[data-photo^="watch"]+.thumbs{gap:5px}
 .gallery .view-set[data-photo^="watch"]+.thumbs button{width:calc((100% - 30px)/7);max-width:76px;aspect-ratio:4/5;min-width:0;padding:1px}
 .gallery .view-set[data-photo^="watch"]+.thumbs img{object-fit:cover}
+.card .chain-shot.supply:is(.p-rs01,.p-rs02) img.object{width:100%;height:100%;top:0}
+.card .chain-shot.supply:is(.p-rs01,.p-rs02)+.new{left:50%;transform:translateX(-50%);top:4px;background:transparent}
