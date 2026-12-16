@@ -290,8 +290,8 @@ async function sync(action,idx,by){
 function route(){
  clearTimeout(timer);$("#status").classList.remove("on")
  dockObserver?.disconnect();close();let [k,a,variant]=location.hash.slice(1).split('/')
- if(preview && k==='item' && a==='rs21'){
-  k='shop';a='earrings'
+ if(preview && k==='item' && (a==='rs21'||a==='rs03')){
+  k='shop';a=a==='rs03'?'necklaces':'earrings'
   history.replaceState(history.state,'',dest(k,a))
  }
  if(!preview){
