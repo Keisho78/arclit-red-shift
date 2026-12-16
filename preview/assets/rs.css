@@ -448,3 +448,7 @@ dialog.zoom{width:100%;background:var(--mist)}.zoom .panel-head{border:none}.zoo
 .photo.p-rs04 img.object,.rs-main[data-photo="rs04-view2"]>img{scale:1.26;transform-origin:50% 55%}
 .photo.p-rs05 img.object,.rs-main[data-photo="rs05"]>img{scale:1.27;transform-origin:50% 100%}
 .photo.p-rs06 img.object,.rs-main[data-photo="rs06"]>img{scale:1.34;transform-origin:50% 100%}
+
+/* Match the white backdrop of the upright watch to the square gallery. */
+.photo.p-rs27.supply img.object,.gallery .rs-main[data-photo="rs27-front"]>img{filter:brightness(1.04)}
+.gallery .view-set+.thumbs:has(button:nth-child(6)) button{max-width:calc((100% - 35px)/6)}

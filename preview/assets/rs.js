@@ -211,7 +211,7 @@ function tennisPage(original){
 }
 let dockObserver, priorSelection
 
-function select(p,variant){active=p;let i=p.variants.findIndex(v=>v.available);if(!preview&&site.handle===p.handle){let j=p.variants.findIndex(v=>v.id===new URLSearchParams(location.search).get('variant')&&v.available);if(j>=0)i=j}if(variant){let pos=p.variants.findIndex(v=>v.id===variant&&v.available);if(pos>=0)i=pos}chosen=[Math.max(i,0)];photoNo=p.id==='tennis'?0:Math.min(chosen[0],p.pics.length-1)}
+function select(p,variant){active=p;let i=p.variants.findIndex(v=>v.available);if(!preview&&site.handle===p.handle){let j=p.variants.findIndex(v=>v.id===new URLSearchParams(location.search).get('variant')&&v.available);if(j>=0)i=j}if(variant){let pos=p.variants.findIndex(v=>v.id===variant&&v.available);if(pos>=0)i=pos}chosen=[Math.max(i,0)];photoNo=p.id==='tennis'?0:Math.min(p.variantShots?.[chosen[0]]??chosen[0],p.pics.length-1)}
 function pdp(p,variant){
  if(p.id==='tennis')return tennisPage(p)
  select(p,variant)
@@ -256,7 +256,7 @@ function bagHtml(){
  if(!cart.items.length)return '<div class="empty">'+star+'バッグは空です。'+link(dest('shop'),'Shop All')+'</div>'
  let rows=cart.items.map((r,i)=>{
  let p=items.find(p=>p.handle===r.handle),idx=p?.variants.findIndex(v=>String(r.variant_id||r.key)===v.id)
- let thumb=p?p.pics[p.id!=='tennis'&&idx===1&&p.pics.length>1?1:0]:r.image
+ let thumb=p?p.pics[p.variantShots?.[idx]??(p.id!=='tennis'&&idx===1&&p.pics.length>1?1:0)]:r.image
  return `<article class="line"><div class="mini-img ${p?.cat==="necklaces"?"chain-shot":""}">${thumb?pic(thumb,''):''}</div><div class="line-mid">${p?forId(p)+esc(p.name)+'</a>':esc(r.product_title)}<div class="rs-jp">${esc(r.variant_title)}</div><div class="qty"><button aria-label="1点減らす" data-change="${i}" data-by="-1">${icon('minus')}</button>${r.quantity}<button aria-label="1点増やす" data-change="${i}" data-by="1">${icon('add')}</button></div></div><div class="rs-end"><button data-change="${i}" data-by="0" aria-label="削除">${icon('close')}</button>${r.original_line_price>r.final_line_price?'<s>'+money(r.original_line_price/100)+'</s>':''}${money(r.final_line_price/100)}</div></article>`
  }).join('')
  return rows+`<div class="rs-total"><strong>小計</strong><strong>${money(cart.total_price/100)}</strong></div><p class="rs-note">${preview?'閲覧用のバッグです。注文や決済は行われません。':'送料は購入手続きで確定します。'}</p>${preview?'<a class="cta buy" href="'+dest('shop')+'">買い物を続ける'+icon('arrow')+'</a>':'<form method="post" action="'+esc(root)+'cart"><button type="submit" name="checkout" class="cta buy">購入手続きへ'+icon('arrow')+'</button></form>'}`
@@ -329,7 +329,7 @@ document.addEventListener('click',e=>{
  if(d.reset!==undefined){filter='all';catalogue(currentCat)}
  if(d.choice||d.set){
  if(d.set){while(chosen.length<+d.set)chosen.push(chosen[0]);chosen.length=+d.set}
- else{chosen[+d.row]=+d.choice;if(active.id!=='tennis'&&active.pics.length>1&&!dialog.open)showPhoto(+d.choice)}
+ else{chosen[+d.row]=+d.choice;if(active.id!=='tennis'&&active.pics.length>1&&!dialog.open)showPhoto(active.variantShots?.[+d.choice]??+d.choice)}
  let box=el.closest('#order');box.innerHTML=order(active)
  if(active.feature){
   $('.chain-dock small').textContent=box.querySelector('.amt').firstChild.textContent
