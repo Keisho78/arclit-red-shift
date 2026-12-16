@@ -128,7 +128,9 @@ function gallery(p){
 }
 function showPhoto(i){if(!$('.gallery'))return;
  const focused=active.feature&&$('.gallery').contains(document.activeElement)?document.activeElement.dataset:null
- photoNo=(i+active.pics.length)%active.pics.length;$('.gallery').innerHTML=gallery(active);swipe($('.rs-main'),d=>showPhoto(photoNo+d));if(focused){
+ const group=active.colourGalleries?.[chosen[0]]
+ const current=group?{...active,...group}:active
+ photoNo=(i+current.pics.length)%current.pics.length;$('.gallery').innerHTML=gallery(current);swipe($('.rs-main'),d=>showPhoto(photoNo+d));if(focused){
   for(const key of ['shot','step','mode'])if(focused[key]!=null)document.querySelector('.gallery [data-'+key+'="'+focused[key]+'"]')?.focus({preventScroll:true})
  }
  let t=$('.thumbs [aria-pressed=true]');if(t)t.parentElement.scrollLeft=t.offsetLeft-t.parentElement.offsetWidth/2}
@@ -141,7 +143,7 @@ function order(p){
  ${qty>1?'<p class="rs-break">セール分 '+money(was-base)+' ＋ セット割 '+money(base-sum)+'</p>':''}
  <p class="rs-spec">${esc(p.spec)}</p>
  ${chain&&site.currency==='JPY'&&p.stock?`<div class="size-label">本数を選択</div><div class="sizes rs-count">${tiers.map((r,i)=>`<button data-set="${i+1}" aria-pressed="${qty===i+1}">${i+1}本${i?'<small>−'+r+'%</small>':''}</button>`).join('')}</div>`:''}
- ${p.variants.length>1?chosen.map((c,k)=>`<div class="size-label">${chain?(qty>1?k+1+'本目の':'')+'長さ　'+esc(p.variants[c].name):p.id==='rs27'?'モデル':'カラー'}${chain?'<button data-info="size">サイズガイド</button>':''}</div><div class="sizes">${p.variants.map((v,i)=>`<button data-choice="${i}" data-row="${k}" aria-pressed="${i===c}" ${!v.available&&p.live?'disabled':''}>${esc(chain?v.name.split('インチ')[0]+'″':v.name)}</button>`).join('')}</div>`).join(''):''}
+ ${p.variants.length>1?chosen.map((c,k)=>`<div class="size-label">${chain?(qty>1?k+1+'本目の':'')+'長さ　'+esc(p.variants[c].name):'カラー'}${chain?'<button data-info="size">サイズガイド</button>':''}</div><div class="sizes${p.colourGalleries?' finish-options':''}">${p.variants.map((v,i)=>`<button data-choice="${i}" data-row="${k}" aria-pressed="${i===c}" ${!v.available&&p.live?'disabled':''}>${esc(chain?v.name.split('インチ')[0]+'″':(p.colourGalleries?.[i]?.label||v.name))}</button>`).join('')}</div>`).join(''):''}
  ${p.stock?'<button class="cta buy" data-add>バッグに追加'+icon('bag')+'</button>':'<div class="rs-coming">'+(p.live?'SOLD OUT':'PREVIEW　 /　販売準備中')+'</div>'}
  ${!p.live?'<p class="rs-note">'+esc(p.notice||'発売前の商品です。仕様・価格は変更になる場合があります。')+'</p>':''}`
 }
@@ -211,7 +213,7 @@ function tennisPage(original){
 }
 let dockObserver, priorSelection
 
-function select(p,variant){active=p;let i=p.variants.findIndex(v=>v.available);if(!preview&&site.handle===p.handle){let j=p.variants.findIndex(v=>v.id===new URLSearchParams(location.search).get('variant')&&v.available);if(j>=0)i=j}if(variant){let pos=p.variants.findIndex(v=>v.id===variant&&v.available);if(pos>=0)i=pos}chosen=[Math.max(i,0)];photoNo=p.id==='tennis'?0:Math.min(p.variantShots?.[chosen[0]]??chosen[0],p.pics.length-1)}
+function select(p,variant){active=p;let i=p.variants.findIndex(v=>v.available);if(!preview&&site.handle===p.handle){let j=p.variants.findIndex(v=>v.id===new URLSearchParams(location.search).get('variant')&&v.available);if(j>=0)i=j}if(variant){let pos=p.variants.findIndex(v=>v.id===variant&&v.available);if(pos>=0)i=pos}chosen=[Math.max(i,0)];photoNo=p.id==='tennis'||p.colourGalleries?0:Math.min(p.variantShots?.[chosen[0]]??chosen[0],p.pics.length-1)}
 function pdp(p,variant){
  if(p.id==='tennis')return tennisPage(p)
  select(p,variant)
@@ -256,7 +258,7 @@ function bagHtml(){
  if(!cart.items.length)return '<div class="empty">'+star+'バッグは空です。'+link(dest('shop'),'Shop All')+'</div>'
  let rows=cart.items.map((r,i)=>{
  let p=items.find(p=>p.handle===r.handle),idx=p?.variants.findIndex(v=>String(r.variant_id||r.key)===v.id)
- let thumb=p?p.pics[p.variantShots?.[idx]??(p.id!=='tennis'&&idx===1&&p.pics.length>1?1:0)]:r.image
+ let thumb=p?.colourGalleries?.[idx]?.pics[0]??(p?p.pics[p.id!=='tennis'&&idx===1&&p.pics.length>1?1:0]:r.image)
  return `<article class="line"><div class="mini-img ${p?.cat==="necklaces"?"chain-shot":""}">${thumb?pic(thumb,''):''}</div><div class="line-mid">${p?forId(p)+esc(p.name)+'</a>':esc(r.product_title)}<div class="rs-jp">${esc(r.variant_title)}</div><div class="qty"><button aria-label="1点減らす" data-change="${i}" data-by="-1">${icon('minus')}</button>${r.quantity}<button aria-label="1点増やす" data-change="${i}" data-by="1">${icon('add')}</button></div></div><div class="rs-end"><button data-change="${i}" data-by="0" aria-label="削除">${icon('close')}</button>${r.original_line_price>r.final_line_price?'<s>'+money(r.original_line_price/100)+'</s>':''}${money(r.final_line_price/100)}</div></article>`
  }).join('')
  return rows+`<div class="rs-total"><strong>小計</strong><strong>${money(cart.total_price/100)}</strong></div><p class="rs-note">${preview?'閲覧用のバッグです。注文や決済は行われません。':'送料は購入手続きで確定します。'}</p>${preview?'<a class="cta buy" href="'+dest('shop')+'">買い物を続ける'+icon('arrow')+'</a>':'<form method="post" action="'+esc(root)+'cart"><button type="submit" name="checkout" class="cta buy">購入手続きへ'+icon('arrow')+'</button></form>'}`
@@ -329,7 +331,7 @@ document.addEventListener('click',e=>{
  if(d.reset!==undefined){filter='all';catalogue(currentCat)}
  if(d.choice||d.set){
  if(d.set){while(chosen.length<+d.set)chosen.push(chosen[0]);chosen.length=+d.set}
- else{chosen[+d.row]=+d.choice;if(active.id!=='tennis'&&active.pics.length>1&&!dialog.open)showPhoto(active.variantShots?.[+d.choice]??+d.choice)}
+ else{chosen[+d.row]=+d.choice;if(active.id!=='tennis'&&active.pics.length>1&&!dialog.open)showPhoto(active.colourGalleries?photoNo:(active.variantShots?.[+d.choice]??+d.choice))}
  let box=el.closest('#order');box.innerHTML=order(active)
  if(active.feature){
   $('.chain-dock small').textContent=box.querySelector('.amt').firstChild.textContent
