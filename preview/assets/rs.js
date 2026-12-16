@@ -122,16 +122,15 @@ function catalogue(c){
 const acc=(t,b)=>`<details><summary>${t}${icon('add')}</summary><p>${b}</p></details>`
 const info={size:['サイズガイド','チェーンはひもを首に沿わせ、留めたい位置で長さを測ってください。18インチは約45.7cm、20インチは約50.8cm、22インチは約55.9cm、24インチは約61cmです。'],care:['お手入れ方法','着用後は柔らかい乾いた布で汗や皮脂を拭き取ってください。入浴や運動の前には外し、傷を防ぐため一点ずつ保管してください。'],guide:['配送・返品','送料や配送日数、返品条件については各ポリシーをご確認ください。<br>'+site.links]}
 function gallery(p){
- if(p.feature)return chainGallery(p)
  let k=p.pics[photoNo]
- return `<div data-photo="${esc(k)}" class="mainpic rs-main ${p.views?"view-set":""} ${["tennis3","tennis8","tennis5","tennis9"].includes(k)?"duo-photo":""} ${p.live||p.supplier?'':'concept'}">${pic(k,p.name+' '+(p.views?.[photoNo]||photoNo+1),'',false)}${p.pics.length>1?'<div class="rs-pair"><button data-step="-1" aria-label="前の画像">'+icon('prev')+'</button><button data-step="1" aria-label="次の画像">'+icon('next')+'</button></div>':''}</div>`+(p.pics.length>1?`<div class="thumbs">${p.pics.map((k,i)=>`<button data-shot="${i}" aria-label="${esc(p.views?.[i]||'画像'+(i+1))}" aria-pressed="${i===photoNo}">${pic(k,'')}</button>`).join('')}</div>`:'')
+ return `<div data-photo="${esc(k)}" class="mainpic rs-main ${p.views?"view-set":""} ${p.feature?(["tennis1","tennis2","tennis7"].includes(k)?"chain-white":"duo-photo"):""} ${p.live||p.supplier?'':'concept'}">${pic(k,p.name+' '+(p.views?.[photoNo]||photoNo+1),['tennis2','tennis7'].includes(k)?'detail-white':'',false)}${p.pics.length>1?'<div class="rs-pair"><button data-step="-1" aria-label="前の画像">'+icon('prev')+'</button><button data-step="1" aria-label="次の画像">'+icon('next')+'</button></div>':''}</div>`+(p.pics.length>1?`<div class="thumbs">${p.pics.map((k,i)=>`<button data-shot="${i}" aria-label="${esc(p.views?.[i]||'画像'+(i+1))}" aria-pressed="${i===photoNo}">${pic(k,'')}</button>`).join('')}</div>`:'')
 }
 function showPhoto(i){if(!$('.gallery'))return;
- const focused=active.feature&&$('.gallery').contains(document.activeElement)?document.activeElement.dataset:null
+ const focused=active.cat==='necklaces'&&$('.gallery').contains(document.activeElement)?document.activeElement.dataset:null
  const group=active.colourGalleries?.[chosen[0]]
  const current=group?{...active,...group}:active
  photoNo=(i+current.pics.length)%current.pics.length;$('.gallery').innerHTML=gallery(current);swipe($('.rs-main'),d=>showPhoto(photoNo+d));if(focused){
-  for(const key of ['shot','step','mode'])if(focused[key]!=null)document.querySelector('.gallery [data-'+key+'="'+focused[key]+'"]')?.focus({preventScroll:true})
+  for(const key of ['shot','step'])if(focused[key]!=null)document.querySelector('.gallery [data-'+key+'="'+focused[key]+'"]')?.focus({preventScroll:true})
  }
  let t=$('.thumbs [aria-pressed=true]');if(t)t.parentElement.scrollLeft=t.offsetLeft-t.parentElement.offsetWidth/2}
 const tiers=[0,10,20,25]
@@ -147,28 +146,6 @@ function order(p){
  ${p.stock?'<button class="cta buy" data-add>バッグに追加'+icon('bag')+'</button>':'<div class="rs-coming">'+(p.live?'SOLD OUT':'PREVIEW　 /　販売準備中')+'</div>'}
  ${!p.live?'<p class="rs-note">'+esc(p.notice||'発売前の商品です。仕様・価格は変更になる場合があります。')+'</p>':''}`
 }
-const chainPhotos={
- product:[['tennis1','4mmテニスネックレス 正面'],['tennis2','ストーンの並びと爪留め'],['tennis7','側面の石座とリンク']],
- styling:[['tennis3','男女の着用イメージ'],['tennis8','男性の首元'],['tennis5','女性の着用イメージ'],['tennis9','女性の首元']]
-}
-function chainGallery(p){
- const mode=p.photoMode,group=chainPhotos[mode], [src,label]=group[photoNo]
- const image=(key,alt)=>pic(key,alt,['tennis2','tennis7'].includes(key)?'detail-white':'',false)
- return `<div class="mainpic rs-main ${mode==='styling'?'duo-photo':'chain-white'}">
- ${image(src,label)}<div class="rs-pair"><button data-step="-1" aria-label="前の画像">${icon('prev')}</button><button data-step="1" aria-label="次の画像">${icon('next')}</button></div>
- </div>
- <div class="chain-tools">
- <div class="thumbs">${group.map(([key,alt],i)=>`<button data-shot="${i}" aria-label="${alt}" aria-pressed="${i===photoNo}">${image(key,'')}</button>`).join('')}</div>
- <div class="chain-modes" role="group" aria-label="写真の種類">${[['product','商品'],['styling','着用イメージ']].map(([key,title])=>`<button data-mode="${key}" aria-pressed="${key===mode}">${title}</button>`).join('')}</div>
- </div>`
-}
-function switchChainPhotos(mode){
- if(!active?.feature||!Object.hasOwn(chainPhotos,mode)||active.photoMode===mode)return
- active.photoMode=mode
- active.pics=chainPhotos[mode].map(row=>row[0])
- showPhoto(0)
-}
-
 function chainOrder(p,qty,base,was,sum){
  const yen=n=>site.currency==='JPY'?n.toLocaleString('ja-JP')+'円':money(n)
  const lengths=chosen.map((c,k)=>`<div class="size-label">${qty>1?(k+1)+'本目の':''}長さ${k?'':'<button data-info="size">長さの選び方</button>'}</div>
@@ -183,7 +160,7 @@ function chainOrder(p,qty,base,was,sum){
  ${p.stock?'<button class="cta buy" data-add>カートに追加'+icon('arrow')+'</button>':'<div class="rs-coming">SOLD OUT</div>'}`
 }
 function tennisPage(original){
- const p={...original,pics:chainPhotos.product.map(row=>row[0]),photoMode:'product',feature:true}
+ const p={...original,feature:true}
  select(p)
  const pair=(item('rs10')?[item('rs10'),item('rs25')]:[item('watch')]).filter(Boolean)
  const rec=selection(['rs07','rs15','veil','watch']).filter(q=>q!==original&&!pair.includes(q))
@@ -326,7 +303,6 @@ document.addEventListener('click',e=>{
  if(d.info&&info[d.info])panel('Guide','<div class="info"><h3>'+info[d.info][0]+'</h3><p>'+info[d.info][1]+'</p></div>')
  if(d.length!==undefined){$('.lengths button[aria-pressed=true]')?.focus({preventScroll:true});$('.tennis .buybox').scrollIntoView({block:'start'})}
  if(d.quick){priorSelection={active,chosen,photoNo};select(item(d.quick),d.variant);panel('Quick shop',mini(quickItem())+'<div id="order">'+order(active)+'</div>')}
- if(d.mode)switchChainPhotos(d.mode)
  if(d.step)showPhoto(photoNo+Number(d.step))
  if(d.shot)showPhoto(Number(d.shot))
  if(d.reset!==undefined){filter='all';catalogue(currentCat)}
