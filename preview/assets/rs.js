@@ -36,7 +36,26 @@ const dest=(kind,id='')=>preview?'#'+kind+(id?'/'+id:''):kind==='home'?root:kind
 const link=(url,label)=>'<a class="textlink" href="'+url+'">'+label+icon('arrow')+'</a>'
 const pic=(src,alt,cls='',lazy=true)=>`<img class="${cls}" src="${esc(img(src))}" alt="${esc(alt)}" ${lazy?'loading="lazy"':''} decoding="async">`
 const forId=(p,cls='')=>`<a class="${cls}" href="${dest('item',p.id)+(p.variant?(preview?'/':'?variant=')+p.variant:'')}">`
-let fav=read('saved').filter(id=>item(id)),localbag=read('demo').filter(x=>x&&item(x.id)?.variants.some(v=>v.id===x.v&&v.available)&&Number.isInteger(x.qty)&&x.qty>0)
+// The Pages catalog hands off only public, verified variants. The standalone file stays offline.
+const linkedCatalog=preview&&items.some(p=>p.live&&p.variants.some(v=>v.shopifyId))
+const bagKey=linkedCatalog?'store-bag':'demo'
+function storefrontCart(){
+ const lines=new Map()
+ for(const row of localbag){
+  const p=item(row.id),v=p?.variants.find(o=>o.id===row.v)
+  if(!p?.live||!v?.available||!/^\d+$/.test(v.shopifyId)||!Number.isSafeInteger(row.qty)||row.qty<1)return ''
+  lines.set(v.shopifyId,(lines.get(v.shopifyId)||0)+row.qty)
+ }
+ if(!lines.size)return ''
+ return 'https://arclit.store/cart/'+Array.from(lines,([id,n])=>id+':'+n).join(',')+'?storefront=true'
+}
+function handoff(){
+ const url=storefrontCart()
+ if(!url)return '<p class="rs-note">選択した商品を確認できません。商品を選び直してください。</p>'
+ return `<p class="rs-note">ARCLIT公式ストアに移動します。価格・在庫・割引は移動先でご確認ください。</p><a href="${esc(url)}" class="cta buy" data-shopify-cart>公式ストアでカートを確認${icon('diag')}</a><button class="keep-shopping" data-close>買い物を続ける</button>`
+}
+
+let fav=read('saved').filter(id=>item(id)),localbag=read(bagKey).filter(x=>x&&item(x.id)?.live&&item(x.id).variants.some(v=>v.id===x.v&&v.available)&&Number.isInteger(x.qty)&&x.qty>0)
 let timer,photoNo=0,sort='default',filter='all',active,chosen=[],busy=false,currentCat='all',cart=null
 function toast(msg){let bar=$('#status');bar.textContent=msg;bar.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>bar.classList.remove('on'),2500)}
 function update(){
@@ -291,7 +310,7 @@ function bagHtml(){
  return `<article class="line"><div class="mini-img ${p?.cat==="necklaces"?"chain-shot":""}">${thumb?pic(thumb,''):''}</div><div class="line-mid">${p?forId({...p,variant:p.variants[idx]?.id})+esc(p.name)+'</a>':esc(r.product_title)}<div class="rs-jp">${esc(r.variant_title)}</div><div class="qty"><button aria-label="1点減らす" data-change="${i}" data-by="-1">${icon('minus')}</button>${r.quantity}<button aria-label="1点増やす" data-change="${i}" data-by="1">${icon('add')}</button></div></div><div class="rs-end"><button data-change="${i}" data-by="0" aria-label="削除">${icon('close')}</button>${r.original_line_price>r.final_line_price?'<s>'+money(r.original_line_price/100)+'</s>':''}${money(r.final_line_price/100)}</div></article>`
  }).join('')
  const savings=preview?Math.round(cart.items.reduce((s,r)=>s+r.original_line_price,0)-cart.total_price):0
- return rows+(savings>0?'<div class="bag-saving">割引合計<span>−'+money(savings/100)+'</span></div>':'')+`<div class="rs-total"><strong>小計</strong><strong>${money(cart.total_price/100)}</strong></div><p class="rs-note">${preview?'閲覧用のバッグです。注文や決済は行われません。':'送料は購入手続きで確定します。'}</p>${preview?'<a class="cta buy" href="'+dest('shop')+'">買い物を続ける'+icon('arrow')+'</a>':'<form method="post" action="'+esc(root)+'cart"><button type="submit" name="checkout" class="cta buy">購入手続きへ'+icon('arrow')+'</button></form>'}`
+ return rows+(savings>0?'<div class="bag-saving">割引合計<span>−'+money(savings/100)+'</span></div>':'')+`<div class="rs-total"><strong>小計</strong><strong>${money(cart.total_price/100)}</strong></div>`+(linkedCatalog?handoff():`<p class="rs-note">${preview?'閲覧用のバッグです。注文や決済は行われません。':'送料は購入手続きで確定します。'}</p>${preview?'<a class="cta buy" href="'+dest('shop')+'">買い物を続ける'+icon('arrow')+'</a>':'<form method="post" action="'+esc(root)+'cart"><button type="submit" name="checkout" class="cta buy">購入手続きへ'+icon('arrow')+'</button></form>'}`)
 }
 function drawBag(){if(site.page==='cart'&&!preview){view.innerHTML='<section class="rs-cart"><h1>Shopping bag</h1>'+bagHtml()+'</section>';close()}else panel('Shopping Bag',bagHtml(),'bag')}
 async function sync(action,idx,by){
@@ -311,7 +330,7 @@ async function sync(action,idx,by){
  if(preview){if(quantity)localbag[idx].qty=quantity;else localbag.splice(idx,1)}
  else cart=await request('/change',{id:r.key,quantity})
  }
- if(preview){save('demo',localbag);cart=previewCart()}else if(action!=='change')cart=await request('')
+ if(preview){save(bagKey,localbag);cart=previewCart()}else if(action!=='change')cart=await request('')
  const bagTop=action==='change'?drawer.querySelector('.panel-content')?.scrollTop:0
  drawBag();update()
  if(bagTop&&drawer.querySelector('.panel-content'))drawer.querySelector('.panel-content').scrollTop=bagTop
