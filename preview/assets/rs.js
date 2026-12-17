@@ -22,48 +22,42 @@ const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor"
 document.querySelectorAll('[data-ico]').forEach(el=>el.outerHTML=icon(el.dataset.ico));
 const site=JSON.parse($('#rs-settings').textContent), preview=site.preview, root=site.root.endsWith('/')?site.root:site.root+'/'
 const view=$('#view'), dialog=$('#panel'), drawer=$('#drawer'), star=icon('star')
-const names={all:'Shop All',new:'New Arrivals',necklaces:'Necklaces',pendants:'Pendants',bracelets:'Bracelets',rings:'Rings',earrings:'Earrings',watches:'Watches',eyewear:'Eyewear'}
-const ja={all:'すべて',new:'新着',necklaces:'ネックレス',pendants:'ペンダント',bracelets:'ブレスレット',rings:'リング',earrings:'ピアス',watches:'時計',eyewear:'アイウェア'}
+const names={all:'Shop All',new:'New Arrivals',available:'In Stock',necklaces:'Necklaces',pendants:'Pendants',bracelets:'Bracelets',rings:'Rings',earrings:'Earrings',watches:'Watches',eyewear:'Eyewear'}
+const ja={all:'すべて',new:'新着',available:'販売中',necklaces:'ネックレス',pendants:'ペンダント',bracelets:'ブレスレット',rings:'リング',earrings:'ピアス',watches:'時計',eyewear:'アイウェア'}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const read=k=>{try{let v=JSON.parse(localStorage.getItem('rs3-'+k));return Array.isArray(v)?v:[]}catch{return []}}
 const save=(k,v)=>{try{localStorage.setItem('rs3-'+k,JSON.stringify(v))}catch{}}
 const money=n=>new Intl.NumberFormat('ja-JP',{style:'currency',currency:site.currency}).format(n).replace('￥','¥')
 const img=k=>site.assets[k]||k
 const items=site.items.filter(p=>p&&p.variants.length&&p.pics.length).map(p=>({...p,price:Math.min(...p.variants.map(v=>v.price)),stock:p.variants.some(v=>v.available)}))
-const categories=Object.keys(names).filter(k=>k==='all'||k==='new'||items.some(p=>p.cat===k))
+const categories=Object.keys(names).filter(k=>k==='all'||k==='new'||k==='available'&&items.some(p=>p.live&&p.stock)||items.some(p=>p.cat===k))
 const item=id=>items.find(p=>p.id===id)
 const dest=(kind,id='')=>preview?'#'+kind+(id?'/'+id:''):kind==='home'?root:kind==='looks'?root+'#looks':kind==='item'?root+'products/'+encodeURIComponent(item(id).handle):kind==='cart'?root+'cart':root+'collections/all'+(id&&id!=='all'?'#'+id:'')
 const link=(url,label)=>'<a class="textlink" href="'+url+'">'+label+icon('arrow')+'</a>'
 const pic=(src,alt,cls='',lazy=true)=>`<img class="${cls}" src="${esc(img(src))}" alt="${esc(alt)}" ${lazy?'loading="lazy"':''} decoding="async">`
 const forId=(p,cls='')=>`<a class="${cls}" href="${dest('item',p.id)+(p.variant?(preview?'/':'?variant=')+p.variant:'')}">`
 let fav=read('saved').filter(id=>item(id)),localbag=read('demo').filter(x=>x&&item(x.id)?.variants.some(v=>v.id===x.v&&v.available)&&Number.isInteger(x.qty)&&x.qty>0)
-let timer,slide=0,photoNo=0,sort='default',filter='all',active,chosen=[],busy=false,currentCat='all',cart=null
+let timer,photoNo=0,sort='default',filter='all',active,chosen=[],busy=false,currentCat='all',cart=null
 function toast(msg){let bar=$('#status');bar.textContent=msg;bar.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>bar.classList.remove('on'),2500)}
 function update(){
  $('#dot').hidden=!fav.length
  document.querySelectorAll('[data-fave]').forEach(b=>b.setAttribute('aria-pressed',fav.includes(b.dataset.fave)))
- $('#count').textContent='('+(preview?localbag.reduce((a,b)=>a+b.qty,0):cart?.item_count??site.count)+')'
+ const n=preview?localbag.reduce((a,b)=>a+b.qty,0):cart?.item_count??site.count??0;$('#count').textContent=n||'';$('#count').parentElement.setAttribute('aria-label','バッグ '+n+'点')
 }
 function like(p){return `<button type="button" class="like" aria-label="${esc(p.name)}をお気に入り" data-fave="${p.id}">${icon('heart')}</button>`}
 function photo(p){return `<div class="photo ${p.worn?"worn":p.cat==="necklaces"?"chain-shot":""} p-${p.id} ${p.supplier?"supply":""}">${pic(p.pics[0],p.name,'object')}</div>`}
 function card(p){
  let was=p.variants.find(v=>v.price===p.price)?.was
- return `<article class="card">${forId(p)}${photo(p)}${!p.live?'<span class="new">PREVIEW</span>':!p.stock?'<span class="new">SOLD OUT</span>':''}<div class="meta"><h3>${esc(p.name)}${p.finish?"<small>"+esc(p.finish)+"</small>":""}</h3><span>${money(p.price)}${p.variants.some(v=>v.price>p.price)?'〜':''} ${was>p.price?'<s>'+money(was)+'</s>':''}</span></div></a>${like(p)}${p.stock?'<button class="quick" aria-label="'+esc(p.name)+'の仕様を選択" data-quick="'+p.id+'" data-variant="'+(p.variant||'')+'">'+icon('add')+'</button>':''}</article>`
+ return `<article class="card">${forId(p)}${photo(p)}${!p.live?'<span class="new">販売準備中</span>':!p.stock?'<span class="new">売り切れ</span>':''}<div class="meta"><h3>${esc(p.name)}${p.finish?"<small>"+esc(p.finish)+"</small>":""}</h3><span>${money(p.price)}${p.variants.some(v=>v.price>p.price)?'〜':''} ${was>p.price?'<s>'+money(was)+'</s>':''}</span></div></a>${like(p)}${p.stock?'<button class="quick" aria-label="'+esc(p.name)+'の仕様を選択" data-quick="'+p.id+'" data-variant="'+(p.variant||'')+'">'+icon('add')+'</button>':''}</article>`
 }
 const grid=list=>'<div class="grid">'+list.map(card).join('')+'</div>'
-const shelf=(title,list,href)=>list.length?`<section class="shelf"><div class="section-title"><h2>${title}</h2>${link(href,'View all')}</div>${grid(list)}</section>`:''
-const slides=[['rs-campaign-red','ARCLIT  /  Collection 01','RED SHIFT',dest('shop'),'Shop Collection','チェーンを重ねた赤髪の二人'],['macro','The chain edit','LAYER UP',dest('shop','necklaces'),'Shop Chains','チェーンの輝き'],['veil6','The eyewear edit','RIMLESS',dest('shop','eyewear'),'Shop Eyewear','リムレスグラスの着用イメージ']]
-if($('#cover')){slides[0][2]=esc($('#cover').dataset.heading||'RED SHIFT');site.assets['rs-campaign-red']=$('#cover img').src}
-function hero(){return `<section class="hero" aria-label="コレクション" aria-roledescription="カルーセル">
- ${slides.map(([image,kicker,title,url,label,alt],i)=>`<div class="slide s${i}${slide===i?' active':''}" ${slide!==i?'inert':''}>
- <img src="${esc(img(image))}" alt="${alt}" fetchpriority="${i===0?'high':'low'}">
- <div class="copy"><p class="eyebrow">${star}${kicker}</p><h1>${title}</h1><a class="cta white" href="${url}">${label} ${icon('arrow')}</a></div></div>`).join('')}
- <div class="hero-control"><div class="position"><span id="curr" aria-live="polite">0${slide+1}</span><div class="track"><span style="transform:translateX(${slide*100}%)"></span></div>03</div>
- <div class="arrows"><button aria-label="前のスライド" data-slide="-1">${icon('left')}</button><button aria-label="次のスライド" data-slide="1">${icon('arrow')}</button></div></div></section>`}
-function moveSlide(n){
- slide=(slide+n+slides.length)%slides.length;
- document.querySelectorAll('.slide').forEach((el,i)=>{el.inert=i!==slide;el.classList.toggle('active',i===slide)});
- $('#curr').textContent='0'+(slide+1);$('.track span').style.transform='translateX('+slide*100+'%)';
+const shelf=(title,list,href)=>list.length?`<section class="shelf"><div class="section-title"><h2>${title}</h2>${link(href,'すべて見る')}</div>${grid(list)}</section>`:''
+if($('#cover img'))site.assets['rs-campaign-red']=$('#cover img').src
+function hero(){
+ return `<section class="hero" aria-labelledby="campaign-title">
+ <img src="${esc(img('rs-campaign-red'))}" width="1760" height="1760" alt="シルバーのチェーンを重ねた赤髪の二人" fetchpriority="high">
+ <div class="campaign"><h1 id="campaign-title">Iced <em>Out</em></h1>${link(dest('shop'),'すべての商品を見る')}</div>
+ </section>`
 }
 function swipe(el,fn){
  let start;el.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
@@ -89,62 +83,63 @@ function essentials(){
  const styled=(p,k)=>p&&({...p,pics:[k],worn:true})
  return [styled(item('tennis'),'tennis3'),styled(colour(item('watch'),0),'watch7'),styled(colour(item('watch'),1),'watch8'),styled(item('veil'),'veil6')].filter(Boolean)
 }
-const campaign=site.assets['him-look']&&site.assets['her-look']&&item('rs02')&&item('rs07')
+const campaign=site.assets['him-look']&&site.assets['her-look']&&item('rs01')&&item('rs07')
 const looks=[
- campaign?['him-look','Heavy Rotation','rs02',[['rs02',46,64],['rs07',55,85]]]:['tennis8','Heavy Rotation','tennis',[['tennis',55,70]]],
- campaign?['her-look','After Hours','tennis',[['tennis',53,81]]]:['tennis5','After Hours','tennis',[['tennis',31,81]]],
+ campaign?['him-look','Heavy Rotation','rs01',[["rs26",32.1,27,"l"],["rs01",54.5,51.5,"r"],["rs07",43.8,71.6,"l"],["watch",86.8,87.3,"l"]]]:['tennis8','Heavy Rotation','tennis',[['tennis',55,70]]],
+ campaign?['her-look','After Hours','tennis',[['veil',16.7,32,'l'],['rs24',66.8,36.6,'r'],['tennis',53,69.3,'r'],['rs17',19.8,76.1,'l']]]:['tennis5','After Hours','tennis',[['tennis',31,81]]],
  ['watch8','Golden Hour','watch',[]],['veil6','Clear Vision','veil',[]]
 ].filter(x=>item(x[2]))
-const lookGrid=list=>`<div class="duo">${list.map(([src,label,id,pins],i)=>`<article class="look">${pic(src,label+' / '+item(id).jp+'の着用イメージ')}
- ${pins.filter(([k])=>item(k)).map(([k,x,y])=>`<a class="pin" href="${dest('item',k)}" style="left:${x}%;top:${y}%" aria-label="Look 0${i+1}　${esc(item(k).name)}を見る">${icon('add')}</a>`).join('')}
- <a class="looklabel" href="${dest('item',id)}"><span>LOOK 0${i+1} &nbsp; / &nbsp; ${label}</span>${icon('diag')}</a></article>`).join('')}</div>`
+const lookGrid=list=>`<div class="duo">${list.map(([src,label,id,pins],i)=>`<article class="look">${pic(src,label+' / '+(pins.length?pins.map(([k])=>item(k)?.name).filter(Boolean).join('、'):item(id).jp)+'の着用イメージ')}
+ ${pins.filter(([k])=>item(k)).map(([k,x,y,dir='r'])=>`<a class="pin" data-dir="${dir}" title="${esc(item(k).name)}" href="${dest('item',k)}" style="left:${x}%;top:${y}%" aria-label="Look 0${i+1}　${esc(item(k).name)}を見る"><span>${icon('add')}</span></a>`).join('')}
+ <a class="looklabel" href="${dest('item',id)}"><span>${esc(item(id).name)}</span>${icon('diag')}</a></article>`).join('')}</div>`
 function home(){
  view.innerHTML=hero()+shelf('New Arrivals',arrivals(),dest('shop','new'))+
- `<section class="looks"><div class="section-title"><h2>Shop the Look</h2>${link(dest('looks'),'Lookbook')}</div>${lookGrid(looks.slice(0,2))}</section>`+
+ `<section class="looks"><div class="section-title"><h2>Shop the Look</h2>${link(dest('looks'),'ルック一覧')}</div>${lookGrid(looks.slice(0,2))}</section>`+
  shelf('Essentials',essentials(),dest('shop'))+
- `<section class="story">${pic('macro','アイスアウトチェーンのクローズアップ')}<div><div class="eyebrow">${star} ABOUT ARCLIT</div><h2>好きなだけ、光れ。</h2><p>いつもの服に、ひとつの光を。<br>細いチェーンを一本。ときには大胆に、いくつも重ねて。<br>東京のストリートから、自由に楽しむジュエリーを。</p>${link(dest('shop'),'Shop All')}</div></section>`
- swipe($('.hero'),moveSlide)
+ `<section class="story" aria-labelledby="ice-title">${pic(site.assets["story-ice"]?"story-ice":"macro","傷の入った鉄板に重なるシルバーのキューバンチェーン")}<div><h2 id="ice-title">More Ice.<br><em>Less Noise.</em></h2>${link(dest("shop"),"すべての商品を見る")}</div></section>`
 }
-const crumb=label=>`<nav class="trail"><a href="${dest('home')}">Home</a> / ${label}</nav>`
+const crumb=label=>`<nav aria-label="パンくず" class="trail"><a href="${dest('home')}">ホーム</a>${icon('next')}${label}</nav>`
 function catalogue(c){
  currentCat=c
- let list=c==='new'?arrivals():items.filter(p=>c==='all'||p.cat===c||c==='next'&&!p.live)
- list=list.filter(p=>filter==='all'||filter==='live'&&p.stock||filter==='low'&&p.price<10000||filter==='high'&&p.price>=10000)
+ let list=c==='new'?arrivals():items.filter(p=>c==='all'||p.cat===c||c==='next'&&!p.live||c==='available'&&p.live&&p.stock)
+ list=list.filter(p=>filter==='all'||filter==='live'&&p.live&&p.stock||filter==='low'&&p.price<10000||filter==='high'&&p.price>=10000)
  if(sort!=='default')list.sort((a,b)=>(a.price-b.price)*(sort==='asc'?1:-1))
- let nav=categories.map(k=>`<a href="${dest('shop',k)}" ${k===c?'aria-current="page"':''}>${ja[k]}</a>`).join('')
- let opt=(opts,value)=>Object.entries(opts).map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${v}</option>`).join('')
- view.innerHTML=`<section class="catalog">${crumb('Collection')}<h1>${c==='next'?'Next Drop':names[c]} <sup>(${list.length})</sup></h1>
- <div class="rs-tabs">${nav}</div><div class="rs-opts"><label>${icon('filters')}<select aria-label="絞り込み" id="filter">${opt({all:'すべて表示',live:'販売中',...(site.currency==='JPY'?{low:'1万円未満',high:'1万円以上'}:{})},filter)}</select></label><select aria-label="並び替え" id="sort">${opt({default:'おすすめ順',asc:'価格の安い順',desc:'価格の高い順'},sort)}</select></div>
- ${list.length?grid(list):'<div class="empty">条件に合う商品がありません。<button data-reset>絞り込みを解除</button></div>'}</section>`
- let target=$('.rs-tabs [aria-current]');if(target)$('.rs-tabs').scrollLeft=target.offsetLeft-40
+ const nav=categories.map(k=>`<a href="${dest('shop',k)}" ${k===c?'aria-current="page"':''}>${ja[k]}</a>`).join('')
+ const opt=(opts,value)=>Object.entries(opts).map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${v}</option>`).join('')
+ const filters={all:'絞り込み',...(c==='available'?{}:{live:'販売中のみ'}),...(site.currency==='JPY'?{low:'1万円未満',high:'1万円以上'}:{})}
+ view.innerHTML=`<section class="catalog"><div class="collection-title"><h1>${c==='next'?'Next Drop':names[c]}</h1><span aria-live="polite">${list.length}点</span></div>
+ <nav aria-label="商品カテゴリー" class="rs-tabs">${nav}</nav>
+ <div class="rs-opts"><label>${icon('filters')}<select aria-label="絞り込み" id="filter">${opt(filters,filter)}</select>${icon('down')}</label>${filter!=='all'?'<button data-reset aria-label="絞り込みを解除">'+icon('close')+'</button>':''}<label><select aria-label="並び替え" id="sort">${opt({default:'おすすめ順',asc:'価格の安い順',desc:'価格の高い順'},sort)}</select>${icon('down')}</label></div>
+ ${list.length?grid(list):'<div class="empty">条件に合う商品がありません。<button class="textlink" data-reset>絞り込みを解除</button></div>'}</section>`
+ const target=$('.rs-tabs [aria-current]'),tabs=$('.rs-tabs')
+ if(target)tabs.scrollLeft=target.offsetLeft-(tabs.clientWidth-target.offsetWidth)/2
  update()
 }
 const acc=(t,b)=>`<details><summary>${t}${icon('add')}</summary><p>${b}</p></details>`
 const info={size:['サイズガイド','チェーンはひもを首に沿わせ、留めたい位置で長さを測ってください。18インチは約45.7cm、20インチは約50.8cm、22インチは約55.9cm、24インチは約61cmです。'],care:['お手入れ方法','着用後は柔らかい乾いた布で汗や皮脂を拭き取ってください。入浴や運動の前には外し、傷を防ぐため一点ずつ保管してください。'],guide:['配送・返品','送料や配送日数、返品条件については各ポリシーをご確認ください。<br>'+site.links]}
 function gallery(p){
  let k=p.pics[photoNo]
- return `<div data-photo="${esc(k)}" class="mainpic rs-main ${p.views?"view-set":""} ${p.feature?(["tennis1","tennis2","tennis7"].includes(k)?"chain-white":"duo-photo"):""} ${p.live||p.supplier?'':'concept'}">${pic(k,p.name+' '+(p.views?.[photoNo]||photoNo+1),['tennis2','tennis7'].includes(k)?'detail-white':'',false)}${p.pics.length>1?'<div class="rs-pair"><button data-step="-1" aria-label="前の画像">'+icon('prev')+'</button><button data-step="1" aria-label="次の画像">'+icon('next')+'</button></div>':''}</div>`+(p.pics.length>1?`<div class="thumbs">${p.pics.map((k,i)=>`<button data-shot="${i}" aria-label="${esc(p.views?.[i]||'画像'+(i+1))}" aria-pressed="${i===photoNo}">${pic(k,'')}</button>`).join('')}</div>`:'')
+ return `<div data-photo="${esc(k)}" class="mainpic rs-main ${p.views?"view-set":""} ${p.feature?(["tennis1","tennis2","tennis7"].includes(k)?"chain-white":"duo-photo"):""} ${p.live||p.supplier?'':'concept'}">${pic(k,p.name+' '+(p.views?.[photoNo]||photoNo+1),['tennis2','tennis7'].includes(k)?'detail-white':'',false)}${p.pics.length>1?'<div class="rs-pair"><button data-step="-1" aria-label="前の画像">'+icon('prev')+'</button><button data-step="1" aria-label="次の画像">'+icon('next')+'</button></div>':''}</div>`+(p.pics.length>1?`<div class="thumbs" style="--shots:${p.pics.length}">${p.pics.map((k,i)=>`<button data-shot="${i}" aria-label="${esc(p.views?.[i]||'画像'+(i+1))}" aria-pressed="${i===photoNo}">${pic(k,'')}</button>`).join('')}</div>`:'')
 }
 function showPhoto(i){if(!$('.gallery'))return;
- const focused=active.cat==='necklaces'&&$('.gallery').contains(document.activeElement)?document.activeElement.dataset:null
+ const focused=$('.gallery').contains(document.activeElement)?document.activeElement.dataset:null
  const group=active.colourGalleries?.[chosen[0]]
  const current=group?{...active,...group}:active
  photoNo=(i+current.pics.length)%current.pics.length;$('.gallery').innerHTML=gallery(current);swipe($('.rs-main'),d=>showPhoto(photoNo+d));if(focused){
   for(const key of ['shot','step'])if(focused[key]!=null)document.querySelector('.gallery [data-'+key+'="'+focused[key]+'"]')?.focus({preventScroll:true})
  }
- let t=$('.thumbs [aria-pressed=true]');if(t)t.parentElement.scrollLeft=t.offsetLeft-t.parentElement.offsetWidth/2}
+ let t=$('.thumbs [aria-pressed=true]');if(t)t.parentElement.scrollLeft=t.offsetLeft+(t.offsetWidth-t.parentElement.offsetWidth)/2}
 const tiers=[0,10,20,25]
 function order(p){
  const chain=p.id==='tennis',qty=chosen.length
  let chosenList=chosen.map(i=>p.variants[i]),base=chosenList.reduce((s,v)=>s+v.price,0),was=chosenList.reduce((s,v)=>s+Math.max(v.was||0,v.price),0),sum=chain?Math.round(base*(100-tiers[qty-1])/100):base
  if(p.feature)return chainOrder(p,qty,base,was,sum)
- return `<div class="amt" aria-live="polite">${money(sum)} ${was>sum?'<s>'+money(was)+'</s> <b>'+money(was-sum)+' OFF</b>':''}</div>
+ return `<div class="amt" aria-live="polite">${money(sum)} ${was>sum?'<s>'+money(was)+'</s> <b>'+(site.currency==='JPY'?(was-sum).toLocaleString('ja-JP')+'円':money(was-sum))+'OFF</b>':''}</div>
  ${qty>1?'<p class="rs-break">セール分 '+money(was-base)+' ＋ セット割 '+money(base-sum)+'</p>':''}
- <p class="rs-spec">${esc(p.spec)}</p>
+ ${dialog.open||priorSelection?'<p class="rs-spec">'+esc(p.spec)+'</p>':''}
  ${chain&&site.currency==='JPY'&&p.stock?`<div class="size-label">本数を選択</div><div class="sizes rs-count">${tiers.map((r,i)=>`<button data-set="${i+1}" aria-pressed="${qty===i+1}">${i+1}本${i?'<small>−'+r+'%</small>':''}</button>`).join('')}</div>`:''}
- ${p.variants.length>1?chosen.map((c,k)=>`<div class="size-label">${chain?(qty>1?k+1+'本目の':'')+'長さ　'+esc(p.variants[c].name):'カラー'}${chain?'<button data-info="size">サイズガイド</button>':''}</div><div class="sizes${p.colourGalleries?' finish-options':''}">${p.variants.map((v,i)=>`<button data-choice="${i}" data-row="${k}" aria-pressed="${i===c}" ${!v.available&&p.live?'disabled':''}>${esc(chain?v.name.split('インチ')[0]+'″':(p.colourGalleries?.[i]?.label||v.name))}</button>`).join('')}</div>`).join(''):''}
- ${p.stock?'<button class="cta buy" data-add>バッグに追加'+icon('bag')+'</button>':'<div class="rs-coming">'+(p.live?'SOLD OUT':'PREVIEW　 /　販売準備中')+'</div>'}
- ${!p.live?'<p class="rs-note">'+esc(p.notice||'発売前の商品です。仕様・価格は変更になる場合があります。')+'</p>':''}`
+ ${p.variants.length>1?chosen.map((c,k)=>`<div class="size-label">${chain?(qty>1?k+1+'本目の':'')+'長さ　'+esc(p.variants[c].name):'カラー'}${chain?'<button data-info="size">サイズガイド</button>':''}</div><div class="sizes${p.colourGalleries||p.id==='veil'?' finish-options':''}">${p.variants.map((v,i)=>`<button data-choice="${i}" data-row="${k}" aria-pressed="${i===c}" ${!v.available&&p.live?'disabled':''}>${esc(chain?v.name.split('インチ')[0]+'″':(p.colourGalleries?.[i]?.label||v.name))}</button>`).join('')}</div>`).join(''):''}
+ ${p.live&&p.stock?'<button class="cta buy" data-add>バッグに追加'+icon('bag')+'</button>':'<div class="availability"><strong>'+(p.live?'売り切れ':'販売準備中')+'</strong>'+(p.live?'':'<p>'+esc(p.notice||'発売前のため、仕様・価格は変更になる場合があります。')+'</p>')+(categories.includes('available')?link(dest('shop','available'),'販売中の商品を見る'):'')+'</div>'}`
 }
 function chainOrder(p,qty,base,was,sum){
  const yen=n=>site.currency==='JPY'?n.toLocaleString('ja-JP')+'円':money(n)
@@ -156,16 +151,16 @@ function chainOrder(p,qty,base,was,sum){
  return `<div class="amt" aria-live="polite">${money(sum)}${was>sum?' <s>'+money(was)+'</s> <b>'+yen(was-sum)+'OFF</b>':''}</div>
  ${qty>1?'<p class="rs-break">セール割引 '+yen(was-base)+' ＋ セット割 '+yen(base-sum)+'</p>':''}
  <div class="lengths">${lengths}</div>
- ${site.currency==='JPY'&&p.stock?`<details class="bundle" ${document.querySelector('.bundle[open]')?'open':''}><summary>${qty}本 <span>${qty>1?'セット割 '+tiers[qty-1]+'%OFF':'2〜4本で最大25%OFF'}</span>${icon('add')}</summary><div class="sizes rs-count">${tiers.map((r,i)=>`<button data-set="${i+1}" aria-pressed="${qty===i+1}">${i+1}本${i?'<small>−'+r+'%</small>':''}</button>`).join('')}</div></details>`:''}
- ${p.stock?'<button class="cta buy" data-add>カートに追加'+icon('arrow')+'</button>':'<div class="rs-coming">SOLD OUT</div>'}`
+ ${site.currency==='JPY'&&p.stock?`<details class="bundle" ${(dialog.open?drawer:view).querySelector('.bundle[open]')?'open':''}><summary>${qty}本 <span>${qty>1?'セット割 '+tiers[qty-1]+'%OFF':'2〜4本で最大25%OFF'}</span>${icon('add')}</summary><div class="sizes rs-count">${tiers.map((r,i)=>`<button data-set="${i+1}" aria-pressed="${qty===i+1}">${i+1}本${i?'<small>−'+r+'%</small>':''}</button>`).join('')}</div></details>`:''}
+ ${p.stock?'<button class="cta buy" data-add>バッグに追加'+icon('arrow')+'</button>':'<div class="rs-coming">Sold Out</div>'}`
 }
-function tennisPage(original){
+function tennisPage(original,variant){
  const p={...original,feature:true}
- select(p)
+ select(p,variant)
  const pair=(item('rs10')?[item('rs10'),item('rs25')]:[item('watch')]).filter(Boolean)
  const rec=selection(['rs07','rs15','veil','watch']).filter(q=>q!==original&&!pair.includes(q))
  if(rec.length===1&&item('veil')===rec[0]&&item('veil').variants.length===2)rec.splice(0,1,colour(item('veil'),0),colour(item('veil'),1))
- view.innerHTML=`<section class="product tennis">${crumb('<a href="'+dest('shop',p.cat)+'">ネックレス</a> / '+esc(p.name))}
+ view.innerHTML=`<section class="product tennis">${crumb('<a href="'+dest('shop',p.cat)+'">ネックレス</a>'+icon('next')+'<span>'+esc(p.name)+'</span>')}
  <div class="columns"><div class="gallery"></div><div class="buybox">
  <div class="labelrow"><h1>${esc(p.name)}</h1>${like(p)}</div><p class="metal">モアサナイト 4mm　｜　シルバー</p>
  <div id="order">${order(p)}</div>
@@ -179,26 +174,78 @@ function tennisPage(original){
  <article class="chapter pairing"><div class="look">${pic('tennis9','赤髪の女性がテニスチェーンを着けたスタイリング')}</div>
  <div><div class="eyebrow">${star} Look 02</div><h2>Style With</h2>
  <p>${item('rs10')?'首元と手首は、同じ4mm幅で揃えて。耳元に小さな光を足すと、顔まわりが引き立ちます。':'首元の細いラインに、手元はボリュームのある時計を。シルバーで揃えると、黒い服にすっきりと映えます。'}</p>
- ${pair.map(mini).join('')}${link(dest('looks'),'Explore Lookbook')}</div></article>
+ ${pair.map(mini).join('')}${link(dest('looks'),'ルック一覧')}</div></article>
  ${shelf('You May Also Like',rec.filter(Boolean),dest('shop'))}
- <div class="chain-dock" hidden><div>${esc(p.name)}<small></small></div><button class="cta" data-length>長さを選ぶ ${icon('add')}</button></div>`
+`
  showPhoto(0)
- const dock=$('.chain-dock')
- dock.querySelector('small').textContent=$('.tennis .amt').firstChild.textContent
- dockObserver=new IntersectionObserver(([entry])=>{dock.hidden=entry.boundingClientRect.bottom>0||entry.isIntersecting},{threshold:0})
- dockObserver.observe($('.tennis #order'))
+ attachOrderBar(p)
 }
 let dockObserver, priorSelection
 
 function select(p,variant){active=p;let i=p.variants.findIndex(v=>v.available);if(!preview&&site.handle===p.handle){let j=p.variants.findIndex(v=>v.id===new URLSearchParams(location.search).get('variant')&&v.available);if(j>=0)i=j}if(variant){let pos=p.variants.findIndex(v=>v.id===variant&&v.available);if(pos>=0)i=pos}chosen=[Math.max(i,0)];photoNo=p.id==='tennis'||p.colourGalleries?0:Math.min(p.variantShots?.[chosen[0]]??chosen[0],p.pics.length-1)}
 function pdp(p,variant){
- if(p.id==='tennis')return tennisPage(p)
+ if(p.id==='tennis')return tennisPage(p,variant)
  select(p,variant)
- let related=items.filter(q=>q!==p&&q.cat===p.cat),rec=[...related,...items.filter(q=>q!==p&&!related.includes(q))].slice(0,4)
- view.innerHTML=`<section class="product ${p.cat==="necklaces"?"chain-page":""}">${crumb('<a href="'+dest('shop',p.cat)+'">'+names[p.cat]+'</a> / '+esc(p.name))}<div class="columns"><div class="gallery"></div><div class="buybox"><div class="labelrow"><div class="eyebrow">${star} ARCLIT / ${names[p.cat]}</div>${like(p)}</div><h1>${esc(p.name)}</h1><div class="rs-jp">${esc(p.jp)}</div><div id="order">${order(p)}</div><p class="desc">${esc(p.body)}</p><div class="details">${acc('商品詳細',esc(p.spec)+'<br>'+esc(p.jp))}${acc(...info.care)}${acc(...info.guide)}</div></div></div></section>`+shelf('You may also like',rec,dest('shop'))
+ const related=items.filter(q=>q!==p&&q.cat===p.cat),rec=[...related,...items.filter(q=>q!==p&&!related.includes(q))].slice(0,4)
+ view.innerHTML=`<section class="product ${p.cat==="necklaces"?"chain-page":""}">${crumb('<a href="'+dest('shop',p.cat)+'">'+ja[p.cat]+'</a>'+icon('next')+'<span>'+esc(p.name)+'</span>')}
+ <div class="columns"><div class="gallery"></div><div class="buybox">
+ <div class="labelrow"><h1>${esc(p.name)}</h1>${like(p)}</div>
+ <p class="metal">${esc(p.jp)}<span>${esc(p.spec)}</span></p>
+ <div id="order">${order(p)}</div>
+ <p class="desc">${esc(p.body)}</p>
+ <div class="details">${acc('商品詳細',esc(p.jp)+'<br>'+esc(p.spec))}${acc(...info.care)}${acc(...info.guide)}</div></div></div></section>`+wearPanel(p)+shelf('You May Also Like',rec,dest('shop'))
  showPhoto(photoNo)
+ attachOrderBar(p)
 }
-
+function wearPanel(p){
+ if(p.id==="veil"&&site.assets.veil6)return `<section class="wear eyewear-fit"><div>${pic("veil6","シルバーのリムレスグラス着用イメージ")}<button data-finish="0" type="button" aria-label="シルバーを選ぶ" ${p.variants[0].available?"":"disabled"}>Rimless in Silver ${icon("arrow")}</button></div></section>`
+ const cuban=p.id==='rs01'||p.id==='rs02'
+ const wrist=p.id==='watch'
+ if(!cuban&&!wrist)return ''
+ const ids=['rs02','rs01']
+ if(cuban&&!ids.every(id=>item(id)&&site.assets[id+'-men']&&site.assets[id+'-women']))return ''
+ if(wrist&&(!site.assets.watch7||!site.assets.watch8||p.variants.length!==2))return ''
+ const widths=who=>ids.map((id,i)=>{
+  const here=p.id===id, tag=here?'div':'a', label=i?'20mm':'18mm',name=item(id).name.replace(label,'').trim()
+  return `<${tag} ${here?'aria-current="page"':'href="'+dest('item',id)+'"'}>${pic(id+'-'+who,name+' '+label+' 着用イメージ')}<span><strong>${label}</strong>${here?'<small>表示中</small>':icon('arrow')}</span><em>${esc(name)}</em></${tag}>`
+ }).join('')
+ const watch=()=>['Silver','Gold'].map((title,i)=>`<button type="button" data-finish="${i}" aria-label="${esc(p.variants[i].name)}を選ぶ" ${p.variants[i].available?'':'disabled'}>${pic(i?'watch8':'watch7',p.variants[i].name+' 着用イメージ')}<span><strong>${title}</strong>${icon('arrow')}</span></button>`).join('')
+ return `<section class="wear ${wrist?'on-wrist':''}"><div><header><h2>${wrist?'On the Wrist':'幅を見比べる'}</h2>${wrist?'': '<div role="group" aria-label="着用モデル"><button data-wear="men" aria-pressed="true">男性</button><button data-wear="women" aria-pressed="false">女性</button></div>'}</header><div class="wear-pair" data-model="men">${wrist?watch():widths('men')}</div>${cuban?'<div class="wear-pair" data-model="women" hidden>'+widths('women')+'</div>':''}</div></section>`
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('.wear button')
+ if(!button)return
+ const {wear,finish}=button.dataset
+ if(wear){
+  button.closest('.wear').querySelectorAll('[data-wear]').forEach(b=>b.setAttribute('aria-pressed',b===button))
+  button.closest('.wear').querySelectorAll('[data-model]').forEach(g=>g.hidden=g.dataset.model!==wear)
+ }
+ if(finish!=null){
+  const option=document.querySelector('#order [data-choice="'+finish+'"]')
+  if(!option||option.disabled)return
+  option.click()
+  showPhoto(0)
+  document.querySelector('.product .columns').scrollIntoView({block:'start'})
+ }
+})
+function attachOrderBar(p){
+ if(!p.live||!p.stock||!['watch','veil','tennis'].includes(p.id))return
+ const chain=p.id==='tennis'
+ view.insertAdjacentHTML('beforeend',`<div class="chain-dock" hidden><div>${esc(p.name)}<small></small></div><button type="button" class="cta" data-to-options>${chain?'長さ':'カラー'}を選ぶ ${icon('add')}</button></div>`)
+ const bar=$('.chain-dock'),orderBox=$('.product #order')
+ const refresh=()=>{
+  const price=orderBox.querySelector('.amt').firstChild.textContent.trim()
+  bar.querySelector('small').textContent=price+(chain?'':'　'+(orderBox.querySelector('[data-choice][aria-pressed=true]')?.textContent||''))
+ }
+ refresh()
+ orderBox.addEventListener('selectionchangeprice',refresh)
+ bar.querySelector('button').addEventListener('click',()=>{
+  orderBox.querySelector('[data-choice][aria-pressed=true]')?.focus({preventScroll:true})
+  $('.product .buybox').scrollIntoView({block:'start',behavior:'instant'})
+ })
+ dockObserver=new IntersectionObserver(([entry])=>{bar.hidden=entry.boundingClientRect.bottom>0||entry.isIntersecting},{threshold:0,rootMargin:'0px 0px 150% 0px'})
+ dockObserver.observe(orderBox)
+}
 
 function restorePage(){if(priorSelection){({active,chosen,photoNo}=priorSelection);priorSelection=null}}
 function close(){restorePage();dialog.close();document.body.classList.remove('locked')}
@@ -207,17 +254,21 @@ function panel(title,html,kind=''){
  if(!dialog.open)dialog.showModal()
  document.body.classList.add('locked');update();drawer.querySelector('input,button,a')?.focus()
 }
-const quickItem=()=>active.colourGalleries?colour(active,chosen[0]):active
-const mini=p=>forId(p,'mini')+'<div class="mini-img">'+photo(p)+'</div><div>'+esc(p.name)+'<br><small>'+money(p.price)+'</small></div>'+icon('next')+'</a>'
+const quickItem=()=>active.colourGalleries||active.id==='veil'?colour(active,chosen[0]):active
+const mini=p=>forId(p,'mini')+'<div class="mini-img">'+photo(p)+'</div><div>'+esc(p.name)+'<br><small>'+money(p.price)+(p.live?(p.stock?'':'　売り切れ'):'　販売準備中')+'</small></div>'+icon('next')+'</a>'
 function search(q){
- let keys=q.trim().toLowerCase().split(/\s+/)
- let f=items.filter(p=>keys.every(k=>[p.jp,p.name,p.spec,names[p.cat],ja[p.cat]].join(' ').toLowerCase().includes(k)))
- $('#matches').innerHTML='<div class="results-title">'+(q?f.length+' 件':'おすすめ')+'</div>'+(q?f:items.slice(0,5)).map(mini).join('')+(f.length?'':'別のキーワードでお試しください。')
+ const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/メガネ|眼鏡/g,'グラス').replace(/腕時計/g,'時計').replace(/ミリ/g,'mm').replace(/[\s・-]+/g,'')
+ let keys=q.trim().split(/\s+/).map(norm)
+ let f=items.filter(p=>keys.every(k=>norm([p.jp,p.name,p.spec,names[p.cat],ja[p.cat],...(p.colourGalleries||[]).map(x=>x.label),...p.variants.map(v=>v.name)].join(' ')).includes(k)))
+ $('#matches').innerHTML='<div class="results-title">'+(q?f.length+' 件':'おすすめ')+'</div>'+(q?f:items.slice(0,5)).map(mini).join('')+(f.length?'':'商品が見つかりません。別の色や商品名でお試しください。')
 }
 function open(k){
- if(k==='menu')panel('Shop',`<nav class="categories">${categories.map(c=>'<a href="'+dest('shop',c)+'">'+names[c]+icon('arrow')+'</a>').join('')}<a href="${dest('looks')}">Lookbook${icon('diag')}</a></nav><div class="rs-menu">${site.links}</div>`,'menu')
- if(k==='saved')panel('Wishlist',fav.length?fav.map(id=>mini(item(id))).join(''):'<div class="empty">お気に入りはまだありません。'+link(dest('shop'),'Shop All')+'</div>')
- if(k==='search'){panel('Search','<label class="query">'+icon('search')+'<input id="q" type="search" aria-label="商品を検索" placeholder="商品名、カテゴリ、キーワード"></label><div id="matches"></div>');search('');$('#q').focus()}
+ if(k==='menu'){
+  const entry=c=>`<a href="${dest('shop',c)}" ${location.hash===dest('shop',c)?'aria-current="page"':''}>${names[c]}<small>${ja[c]}</small>${icon('next')}</a>`
+  panel('Menu',`<nav class="categories" aria-label="メインメニュー">${categories.map(entry).join('')}<a href="${dest('looks')}">Lookbook<small>ルック一覧</small>${icon('diag')}</a></nav><div class="rs-menu">${site.links}</div>`,'menu')
+ }
+ if(k==='saved')panel('Wishlist',fav.length?fav.map(id=>'<div class="saved-row">'+mini(item(id))+like(item(id))+'</div>').join(''):'<div class="empty">お気に入りはまだありません。'+link(dest('shop'),'すべての商品を見る')+'</div>')
+ if(k==='search'){panel('Search','<label class="query">'+icon('search')+'<input id="q" type="search" aria-label="商品を検索" placeholder="商品名、カテゴリー、カラー"></label><div id="matches"></div>');search('');$('#q').focus()}
  if(k==='bag')sync()
 }
 async function request(path,body){
@@ -227,21 +278,22 @@ async function request(path,body){
  return j
 }
 function previewCart(){
- let rows=localbag.map(b=>{let p=item(b.id),v=p.variants.find(v=>v.id===b.v);return {key:v.id,product_title:p.name,variant_title:v.name,quantity:b.qty,handle:p.handle,original_line_price:v.price*100*b.qty,final_line_price:v.price*100*b.qty}})
+ let rows=localbag.map(b=>{let p=item(b.id),v=p.variants.find(v=>v.id===b.v);return {key:v.id,product_title:p.name,variant_title:v.name,quantity:b.qty,handle:p.handle,original_line_price:Math.max(v.price,v.was||0)*100*b.qty,final_line_price:v.price*100*b.qty}})
  let n=rows.filter(r=>r.handle===item('tennis').handle).reduce((s,r)=>s+r.quantity,0)
  rows.forEach(r=>{if(r.handle===item('tennis').handle)r.final_line_price*=1-tiers[Math.min(n,4)-1]/100})
  return {items:rows,total_price:rows.reduce((s,r)=>s+r.final_line_price,0)}
 }
 function bagHtml(){
- if(!cart.items.length)return '<div class="empty">'+star+'バッグは空です。'+link(dest('shop'),'Shop All')+'</div>'
+ if(!cart.items.length)return '<div class="empty">'+star+'バッグは空です。'+link(dest('shop'),'すべての商品を見る')+'</div>'
  let rows=cart.items.map((r,i)=>{
  let p=items.find(p=>p.handle===r.handle),idx=p?.variants.findIndex(v=>String(r.variant_id||r.key)===v.id)
  let thumb=p?.colourGalleries?.[idx]?.pics[0]??(p?p.pics[p.id!=='tennis'&&idx===1&&p.pics.length>1?1:0]:r.image)
- return `<article class="line"><div class="mini-img ${p?.cat==="necklaces"?"chain-shot":""}">${thumb?pic(thumb,''):''}</div><div class="line-mid">${p?forId(p)+esc(p.name)+'</a>':esc(r.product_title)}<div class="rs-jp">${esc(r.variant_title)}</div><div class="qty"><button aria-label="1点減らす" data-change="${i}" data-by="-1">${icon('minus')}</button>${r.quantity}<button aria-label="1点増やす" data-change="${i}" data-by="1">${icon('add')}</button></div></div><div class="rs-end"><button data-change="${i}" data-by="0" aria-label="削除">${icon('close')}</button>${r.original_line_price>r.final_line_price?'<s>'+money(r.original_line_price/100)+'</s>':''}${money(r.final_line_price/100)}</div></article>`
+ return `<article class="line"><div class="mini-img ${p?.cat==="necklaces"?"chain-shot":""}">${thumb?pic(thumb,''):''}</div><div class="line-mid">${p?forId({...p,variant:p.variants[idx]?.id})+esc(p.name)+'</a>':esc(r.product_title)}<div class="rs-jp">${esc(r.variant_title)}</div><div class="qty"><button aria-label="1点減らす" data-change="${i}" data-by="-1">${icon('minus')}</button>${r.quantity}<button aria-label="1点増やす" data-change="${i}" data-by="1">${icon('add')}</button></div></div><div class="rs-end"><button data-change="${i}" data-by="0" aria-label="削除">${icon('close')}</button>${r.original_line_price>r.final_line_price?'<s>'+money(r.original_line_price/100)+'</s>':''}${money(r.final_line_price/100)}</div></article>`
  }).join('')
- return rows+`<div class="rs-total"><strong>小計</strong><strong>${money(cart.total_price/100)}</strong></div><p class="rs-note">${preview?'閲覧用のバッグです。注文や決済は行われません。':'送料は購入手続きで確定します。'}</p>${preview?'<a class="cta buy" href="'+dest('shop')+'">買い物を続ける'+icon('arrow')+'</a>':'<form method="post" action="'+esc(root)+'cart"><button type="submit" name="checkout" class="cta buy">購入手続きへ'+icon('arrow')+'</button></form>'}`
+ const savings=preview?Math.round(cart.items.reduce((s,r)=>s+r.original_line_price,0)-cart.total_price):0
+ return rows+(savings>0?'<div class="bag-saving">割引合計<span>−'+money(savings/100)+'</span></div>':'')+`<div class="rs-total"><strong>小計</strong><strong>${money(cart.total_price/100)}</strong></div><p class="rs-note">${preview?'閲覧用のバッグです。注文や決済は行われません。':'送料は購入手続きで確定します。'}</p>${preview?'<a class="cta buy" href="'+dest('shop')+'">買い物を続ける'+icon('arrow')+'</a>':'<form method="post" action="'+esc(root)+'cart"><button type="submit" name="checkout" class="cta buy">購入手続きへ'+icon('arrow')+'</button></form>'}`
 }
-function drawBag(){if(site.page==='cart'&&!preview){view.innerHTML='<section class="rs-cart"><h1>Shopping bag</h1>'+bagHtml()+'</section>';close()}else panel('Shopping bag',bagHtml())}
+function drawBag(){if(site.page==='cart'&&!preview){view.innerHTML='<section class="rs-cart"><h1>Shopping bag</h1>'+bagHtml()+'</section>';close()}else panel('Shopping Bag',bagHtml(),'bag')}
 async function sync(action,idx,by){
  if(busy)return
  busy=true
@@ -260,9 +312,17 @@ async function sync(action,idx,by){
  else cart=await request('/change',{id:r.key,quantity})
  }
  if(preview){save('demo',localbag);cart=previewCart()}else if(action!=='change')cart=await request('')
+ const bagTop=action==='change'?drawer.querySelector('.panel-content')?.scrollTop:0
  drawBag();update()
+ if(bagTop&&drawer.querySelector('.panel-content'))drawer.querySelector('.panel-content').scrollTop=bagTop
  }catch(err){panel('Shopping bag','<div class="empty">'+esc(err.message)+'<a class="textlink" href="'+esc(root)+'cart">バッグを確認する</a></div>')}
  finally{busy=false;parent.removeAttribute('aria-busy')}
+}
+// Each catalog entry keeps its own filter, sort and reading position.
+if(preview && 'scrollRestoration' in history)history.scrollRestoration='manual'
+function rememberListing(){
+ if(!preview||!view.querySelector('.hero,.catalog,.looks'))return
+ history.replaceState({...history.state,listing:{hash:location.hash,y:scrollY,filter,sort,tabs:$('.rs-tabs')?.scrollLeft||0}},'')
 }
 function route(){
  clearTimeout(timer);$("#status").classList.remove("on")
@@ -280,40 +340,44 @@ function route(){
   else if(site.page!=='index'){update();return}
   else if(k!=='looks')k='home'
  }
- slide=0;filter='all';sort='default'
+ const listing=preview&&history.state?.listing?.hash===location.hash?history.state.listing:null
+ filter=listing?.filter||'all';sort=listing?.sort||'default'
  if(k==='shop')catalogue(categories.includes(a)||preview&&a==='next'?a:'all')
  else if(k==='item'&&item(a))pdp(item(a),variant)
- else if(k==='looks')view.innerHTML='<section class="looks"><div class="section-title"><h1>Lookbook</h1>'+link(dest('shop'),'Shop All')+'</div>'+lookGrid(looks)+'</section>'
+ else if(k==='looks')view.innerHTML='<section class="looks"><div class="section-title"><h1>Lookbook</h1>'+link(dest('shop'),'すべての商品を見る')+'</div>'+lookGrid(looks)+'</section>'
  else if(k==='item'&&!preview)return
  else home()
- if(preview)document.title='ARCLIT — '+(k==='item'?item(a)?.name:k==='shop'?names[a]||'Shop All':'RED SHIFT')
- update();window.scrollTo(0,0)
+ if(preview)document.title='ARCLIT — '+(k==='item'?item(a)?.name:k==='shop'?names[a]||'Shop All':k==='looks'?'Lookbook':'Iced Out Jewelry')
+ update();if(listing&&$('.rs-tabs'))$('.rs-tabs').scrollLeft=listing.tabs;window.scrollTo(0,listing?.y||0)
 }
 document.addEventListener('click',e=>{
  let el=e.target.closest('button,a')
  if(!el){if(e.target===dialog&&e.clientX<dialog.getBoundingClientRect().left)close();return}
- if(el.tagName==='A'){if(dialog.open)close();if(el.getAttribute('href')===location.hash&&location.hash)route();return}
+ if(el.tagName==='A'){
+  const href=el.getAttribute('href')
+  if(preview&&href?.startsWith('#')&&href!==location.hash)rememberListing()
+  if(dialog.open)close()
+  if(location.hash&&href===location.hash){history.replaceState(null,'');route()}
+  return
+ }
  let d=el.dataset
  if(d.close!==undefined)close()
  if(d.open)open(d.open)
  if(d.action==='top')window.scrollTo({top:0,behavior:'smooth'})
- if(d.fave){fav=fav.includes(d.fave)?fav.filter(k=>k!==d.fave):[d.fave,...fav];save('saved',fav);update();toast(fav.includes(d.fave)?'お気に入りに追加しました':'お気に入りから削除しました')}
- if(d.slide)moveSlide(+d.slide)
- if(d.info&&info[d.info]&&el.closest('#order')&&dialog.open){let note=$('#quick-guide');if(note)note.remove();else el.closest('#order').insertAdjacentHTML('beforeend','<p id="quick-guide" class="rs-note">'+info.size[1]+'</p>');return}
+ if(d.fave){const savedList=el.closest('.saved-row');fav=fav.includes(d.fave)?fav.filter(k=>k!==d.fave):[d.fave,...fav];save('saved',fav);update();if(savedList)open('saved');toast(fav.includes(d.fave)?'お気に入りに追加しました':'お気に入りから削除しました')}
+ if(d.info&&info[d.info]&&el.closest('#order,#quick-order')&&dialog.open){let note=$('#quick-guide');if(note)note.remove();else el.closest('#order,#quick-order').insertAdjacentHTML('beforeend','<p id="quick-guide" class="rs-note">'+info.size[1]+'</p>');return}
  if(d.info&&info[d.info])panel('Guide','<div class="info"><h3>'+info[d.info][0]+'</h3><p>'+info[d.info][1]+'</p></div>')
- if(d.length!==undefined){$('.lengths button[aria-pressed=true]')?.focus({preventScroll:true});$('.tennis .buybox').scrollIntoView({block:'start'})}
- if(d.quick){priorSelection={active,chosen,photoNo};select(item(d.quick),d.variant);panel('Quick shop',mini(quickItem())+'<div id="order">'+order(active)+'</div>')}
+ if(d.quick){priorSelection={active,chosen,photoNo};select(d.quick==='tennis'?{...item(d.quick),feature:true}:item(d.quick),d.variant);panel('Quick Shop',mini(quickItem())+'<div id="quick-order">'+order(active)+'</div>')}
  if(d.step)showPhoto(photoNo+Number(d.step))
  if(d.shot)showPhoto(Number(d.shot))
- if(d.reset!==undefined){filter='all';catalogue(currentCat)}
+ if(d.reset!==undefined){filter='all';catalogue(currentCat);$('#filter')?.focus()}
  if(d.choice||d.set){
  if(d.set){while(chosen.length<+d.set)chosen.push(chosen[0]);chosen.length=+d.set}
  else{chosen[+d.row]=+d.choice;if(active.id!=='tennis'&&active.pics.length>1&&!dialog.open)showPhoto(active.colourGalleries?photoNo:(active.variantShots?.[+d.choice]??+d.choice))}
- let box=el.closest('#order');box.innerHTML=order(active)
- if(dialog.open&&active.colourGalleries)dialog.querySelector('.mini').outerHTML=mini(quickItem())
- if(active.colourGalleries&&d.choice!=null)box.querySelector('[data-choice="'+d.choice+'"]').focus({preventScroll:true})
+ let box=el.closest('#order,#quick-order');box.innerHTML=order(active);box.dispatchEvent(new Event('selectionchangeprice'))
+ if(dialog.open&&(active.colourGalleries||active.id==='veil'))dialog.querySelector('.mini').outerHTML=mini(quickItem())
+ if(d.choice!=null)box.querySelector('[data-choice="'+d.choice+'"]')?.focus({preventScroll:true})
  if(active.feature){
-  $('.chain-dock small').textContent=box.querySelector('.amt').firstChild.textContent
   const sel=d.set?'[data-set="'+d.set+'"]':'[data-row="'+d.row+'"][data-choice="'+d.choice+'"]'
   box.querySelector(sel)?.focus({preventScroll:true})
  }
@@ -323,7 +387,7 @@ document.addEventListener('click',e=>{
  if(d.change)sync('change',+d.change,+d.by)
 })
 dialog.addEventListener('close',()=>{if(!dialog.open){restorePage();document.body.classList.remove('locked')}})
-document.addEventListener('change',e=>{if(e.target.id==='sort'||e.target.id==='filter'){if(e.target.id==='sort')sort=e.target.value;else filter=e.target.value;catalogue(currentCat)}})
+document.addEventListener('change',e=>{if(e.target.id==='sort'||e.target.id==='filter'){if(e.target.id==='sort')sort=e.target.value;else filter=e.target.value;const field=e.target.id;catalogue(currentCat);$('#'+field)?.focus({preventScroll:true})}})
 document.addEventListener('input',e=>{if(e.target.id==='q')search(e.target.value)})
 addEventListener('hashchange',route)
 addEventListener('pageshow',e=>{if(e.persisted&&!preview)request('').then(c=>{cart=c;update();if(site.page==='cart')drawBag()}).catch(()=>{})})
