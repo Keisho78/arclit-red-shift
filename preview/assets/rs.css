@@ -457,3 +457,10 @@ dialog.zoom{width:100%;background:var(--mist)}.zoom .panel-head{border:none}.zoo
 .tennis .gallery .view-set+.thumbs{gap:5px}
 .tennis .gallery .view-set+.thumbs button{width:calc((100% - 30px)/7);max-width:72px;min-width:0;aspect-ratio:4/5;padding:1px}
 .product:is(.tennis,.chain-page) .gallery .thumbs button[aria-pressed=true]{border-color:#121212;box-shadow:inset 0 0 0 1px white}
+/* Studio rings — square catalog frames */
+.photo.p-rs13 img.object,.gallery .rs-main[data-photo="rs13-hero"]>img{scale:1.11;}
+.photo.p-rs14 img.object,.gallery .rs-main[data-photo="rs14-studio-front"]>img{scale:1.12;}
+.photo.p-rs15 img.object,.gallery .rs-main[data-photo="rs15-studio-front"]>img{scale:0.96;}
+.photo.p-rs17 img.object,.gallery .rs-main[data-photo="rs17-studio-front"]>img{scale:1.07;}
+.photo.p-rs18 img.object,.gallery .rs-main[data-photo="rs18-view2"]>img{scale:0.9;filter:contrast(1.08);mask-image:radial-gradient(ellipse 53% 47% at 50% 48%,black 86%,transparent 99%)}
+.photo.p-rs20 img.object,.gallery .rs-main[data-photo="rs20-view2"]>img{scale:0.98;filter:contrast(1.09)}
