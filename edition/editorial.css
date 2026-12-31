@@ -125,3 +125,153 @@ footer{background:black;color:white;display:grid;grid-template-columns:minmax(0,
 }
 .diptych .on-model img{object-position:50% 0}
 .collection .on-model:after{background:linear-gradient(transparent,#000a)}
+
+/* Shop navigation */
+#news{padding:7px 38px;font-size:11px;line-height:18px}
+#news span{display:inline-block;margin-left:1.4em}
+header .brand{top:50%;width:84px;height:36px;transform:translate(-50%,-50%)}
+header .brand img{height:100%;object-fit:contain}
+header .left{gap:0;margin-left:-7px}
+header .left button{width:40px}
+header [data-act=cart],.bar [data-act=cart]{min-width:40px}
+.menu .menulinks a,.menulinks a{font-size:13px;line-height:20px;padding-block:10px}
+.menu .menurow{font-size:26px}
+.menu-links .menurow{font-size:21px}
+.menu .inner{padding-top:12px}
+.menu .searchline{height:40px;margin-bottom:18px}
+.menu .searchline input{height:40px}
+.menu .menu-links .menurow{min-height:56px;padding:8px 0}
+.menu .menulinks{padding-left:0}
+.menu-shop .menulinks a:nth-child(10){margin-top:16px;border-top:1px solid #ddd;padding-top:20px}
+.directory a{min-height:30px}
+@media(max-width:760px){
+ #news{padding-inline:28px}
+ #news button{width:30px;right:0}
+ #news span{margin-left:.75em}
+ header .left button{width:36px}
+ header .right{margin-right:-4px}
+ .menu .menulinks a{font-size:13px;line-height:18px;padding:11px 0}
+ .menu .menurow{font-size:24px;line-height:36px}
+ .menu .menu-links .menurow{font-size:20px;line-height:30px}
+ .menu .menulinks{padding:8px 0}
+ .menu .menu-links .menulinks{padding-bottom:12px}
+ .follow{padding-bottom:64px}
+ .policy{padding-inline:0}
+ .directory h3{font-size:12px;color:#aaa;margin-bottom:10px}
+}
+@media(max-width:359px){#news{font-size:10px}#news span{margin-left:3px}}
+.case .scene-copy p{font-size:11px;line-height:1.6;width:100%;margin-bottom:4px}
+.scene.case:after{inset:67% 0 0;background:linear-gradient(transparent,#000a)}
+/* Product cards and controls */
+.cardtitle h3{font-size:16px;line-height:21px}
+.cardtitle{padding-top:10px}
+.cardtitle .finish{display:block;font:400 11px/17px var(--sans);margin-top:3px;color:#585858}
+.cardtitle .price{margin-top:3px;font-size:13px;font-weight:400}
+.price del{color:#696969}
+.card .mark{width:40px;height:40px}
+.card .mark:focus-visible,.surface a:focus-visible{outline-offset:-3px}
+.grid,.inner .grid{gap:36px 3px}
+.listbar button{min-height:40px}
+.display button{width:34px}
+.display i,.display button+button i{height:12px;width:5px;box-shadow:7px 0;transform:translateX(-3.5px)}
+.display button+button i{width:3px;box-shadow:5px 0,10px 0;transform:translateX(-5px)}
+.choices button{min-height:34px}
+.filters .choice{min-height:40px}
+.filters .choice span{display:block;flex-shrink:0}
+.filters .choice[aria-pressed=true]{text-decoration:none}
+dialog.sorting{width:clamp(266px,28vw,390px);height:auto;bottom:auto;max-height:calc(100dvh - var(--sort-top));box-shadow:0 10px 28px #0001}
+.sorting .inner{padding:8px 20px 16px;min-height:auto}
+.sorting .choice{min-height:48px;border-bottom:1px solid #eee}
+.sorting .choice:last-child{border-bottom:0}
+.sorting .choice[aria-pressed=true]{text-decoration:none}
+.sorting .choice[aria-pressed=true]::after{content:"✓"}
+.sorting::backdrop{background:#0003}
+.optlist.below{bottom:auto;top:100%}
+.optlist button{min-height:46px;font-size:13px;gap:6px;align-items:center}
+.optlist button span{white-space:nowrap}
+.optlist button:disabled{color:#777}
+.optlist{overscroll-behavior:contain}
+@media(max-width:760px){
+ dialog.sorting{inset:auto 0 0;width:100%;height:auto;max-height:100dvh}
+ .sorting .bar{display:flex}
+ .sorting .bar nav{display:none}
+ .sorting h3{font:14px var(--sans)}
+ .sorting .inner{padding:0 16px max(22px,env(safe-area-inset-bottom))}
+ .grid .cardtitle,.track .cardtitle{padding-inline:5px}
+ .compact .cardtitle h3{line-height:17px}
+ .compact .price{font-size:11px;line-height:16px}
+ .compact .finish{font-size:10px;line-height:16px}
+ .collection .rail .track{grid-auto-columns:45%}
+ .collection .rail{padding:0}
+ .collection{row-gap:72px}
+ .rail.related,.pdp+.related{margin:72px 0}
+ .collection .rail .cardtitle{padding-inline:8px 0}
+ .filters .facets section{grid-template-columns:29% 1fr}
+ .filters .facets small{font-size:11px}
+ .filters .facets h3{font-size:22px}
+}
+@media(max-width:359px){
+ .compact .price del{display:block;margin-left:0}
+}
+/* Fit and purchase */
+.info .description{font-weight:400;text-indent:0;line-height:1.8;margin:14px 0 22px}
+.info .spec{font-weight:400;line-height:1.6;letter-spacing:.02em;color:#444}
+.info .fine,.bagpanel .fine{font-size:11px;line-height:1.8;font-weight:400;margin-top:12px;color:#444}
+.info .links{margin-top:32px;border-bottom:1px solid #ddd}
+.info summary{min-height:42px;border-top:1px solid #ddd;justify-content:space-between;font-weight:400}
+.info summary:before{order:1;font-size:16px}
+.detailsbody{padding:0 0 18px}
+.info .buy,.info .choose{height:46px}
+.dealspace:has(.choose){min-height:92px}
+.surface img.isolated.blend{mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent),linear-gradient(transparent,#000 8% 92%,transparent);mask-composite:intersect}
+.bagitem .between:first-child{align-items:baseline;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bagitem .between a{white-space:normal}
+.bagitem .qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px}
+.bagpanel .bottom{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.bagpanel .inner{padding-bottom:0}
+.zoom .bar h3{display:none}
+.zoom .bar button{background:white}
+@media(min-width:761px){
+ .pdp .info{justify-content:center}
+ .pdp .info:has(details[open]){justify-content:flex-start;scroll-padding-top:56px}
+ .pdp .info h1{font-size:28px}
+ .pdp .pictures figure{aspect-ratio:auto}
+ .pdp .pictures .surface img.chain{width:100%;height:100%;object-fit:contain;object-position:50% 0;transform:scale(.94)}
+ .pdp .pictures .surface img.worn{object-position:center 50%}
+ .docked .choose,.docked .buyline{min-height:46px}
+}
+@media(max-width:760px){
+ .pdp .info{padding:18px 16px 0}
+ .info h1{font-size:23px}
+ .indicator{height:2px}
+ .docked .dockname{display:block;font:455 16px/20px var(--serif);padding:0 0 7px}
+ .deal.docked{inset:auto 0 0;padding:10px 12px max(12px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 #0002}
+ .docked .optlist{bottom:calc(100% - 36px);left:12px;width:calc(100% - 24px)}
+ .pictures .surface img.chain{object-fit:contain;object-position:center top;transform:scale(.91)}
+ .feature,.scene,.pdp .gallery,.article h2{scroll-margin-top:48px}
+ .looks .portrait a{padding-top:0;margin-bottom:22px}
+}
+/* The navigation stays clear of the jewellery at all image positions. */
+.buyline .mark{height:auto}
+.info .buy{border-radius:0}
+.rail:focus-within .scrollbtn{opacity:1}
+.rail .scrollbtn:focus-visible{opacity:1}
+.bagpanel .reduction{font-size:12px;color:#555}
+.zoomstage{width:100%;height:100dvh;overflow:auto;overscroll-behavior:contain;background:#fff}
+.zoomstage img{cursor:zoom-in}
+.zoomstage.magnified img{width:220%;height:220%;cursor:zoom-out}
+@media(max-width:760px){
+ .pictures figure{height:clamp(275px,calc(125vw - var(--notice,32px) - 48px),55svh)}
+ .pdp .info .description{font-size:13px;line-height:1.75;margin-block:12px 18px}
+ .pdp .deal.docked .buyline .mark{height:46px}
+ .track .card .finish{min-height:17px}
+}
+@media(min-width:761px){
+ .pdp .pictures figure{height:clamp(420px,calc(100svh - var(--notice,0px) - 48px),81.25vw)}
+ .pdp .info{top:48px;padding-block:26px;min-height:calc(100svh - var(--notice,0px) - 48px)}
+ .pdp:has(details[open]) .info{max-height:calc(100svh - 48px)}
+ .pdp .info:has(details[open]){padding-top:26px}
+ .pdp .gallery .surface img.fit:not(.chain),.pdp .gallery .surface img.worn{object-fit:contain}
+ .pdp .gallery .surface:has(img.worn){background:#151515}
+}

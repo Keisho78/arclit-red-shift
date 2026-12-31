@@ -26,12 +26,12 @@ function renderCollectionHome(){
   {to:href(tennis),kind:'on-model',photo:'tennis-round',alt:'首元に沿うシルバーのテニスチェーン',action:'テニスチェーン 4mm'}
  ];
  const details=[
-  {to:href(bracelet),photo:'vault-case-v3',kind:'case',alt:'黒いARCLITの箱に収めたゴールドのブレスレット。箱は撮影イメージです',action:'ヴォルト ブレスレット'},
+  {to:href(bracelet),photo:'vault-case-v3',kind:'case',alt:'黒いARCLITの箱に収めたゴールドのブレスレット。箱は撮影イメージです',action:'ヴォルト ブレスレット',copy:'ボックスは撮影用です。商品には付属しません。'},
   {to:'#shop/earrings',photo:'cross-walnut',kind:'ear',alt:'木製の耳に飾ったシルバーのWhite Crossピアス',action:'ピアスコレクション'}
  ];
  const closing=visual({
   kind:'closing',to:'#looks',photo:'facade',alt:'木の格子と軒先を夕方の光が照らす街並みのイメージ',
-  heading:'アークリット<br><span>ルックブック</span>',copy:'幅20mmのキューバンチェーンと、<br>4mmのテニスチェーン。首元での<br>見え方を着用写真でご紹介します。',action:'ルックブックを見る'
+  heading:'アークリット<br><span>ルックブック</span>',copy:'首元に沿うチェーンと、手首を飾るブレスレット。<br>着用時のシルエットとサイズ感をご覧ください。',action:'ルックブックを見る'
  });
  const pair=(items,label)=>`<section class="diptych" aria-label="${label}">${items.map(visual).join('')}</section>`;
  return `<div class="collection"><h1 class="sr">ARCLIT</h1>${opening}${pair(chains,'ネックレス')}${rail(showcase)}${pair(details,'ブレスレットとピアス')}${closing}</div>`;
@@ -45,7 +45,7 @@ $('footer').innerHTML=`
   <a href="${insta}" rel="noopener" target="_blank"><span>@arclit.jp</span><b>フォロー</b></a>
  </aside>
  <nav class="directory" aria-label="フッターナビゲーション">
-  ${footerGroup('アークリット','<a href="#shop/all">すべての商品</a><a href="#shop/new">新着情報</a><a href="#looks">ルックブック</a><a href="#shop/necklaces">ネックレス</a><a href="#shop/bracelets">ブレスレット</a><a href="#shop/earrings">ピアス</a>'+ext('/policies/legal-notice','特定商取引法に基づく表記')+ext('/policies/privacy-policy','プライバシーポリシー')+ext('/policies/terms-of-service','ご利用規約'))}
+  ${footerGroup('アークリット','<a href="#shop/all">すべての商品</a><a href="#shop/new">新着商品</a><a href="#looks">ルックブック</a><a href="#shop/necklaces">ネックレス</a><a href="#shop/bracelets">ブレスレット</a><a href="#shop/pendants">ペンダント</a><a href="#shop/rings">リング</a><a href="#shop/earrings">ピアス</a><a href="#shop/watches">時計</a><a href="#shop/eyewear">アイウェア</a>'+ext('/policies/legal-notice','特定商取引法に基づく表記')+ext('/policies/privacy-policy','プライバシーポリシー')+ext('/policies/terms-of-service','ご利用規約'))}
   ${footerGroup('カスタマーサービス',contact+ext('/policies/shipping-policy','配送について')+'<a href="#guide/shipping">お支払い方法</a>'+ext('/policies/refund-policy','返品について')+'<a href="#wishlist">ウィッシュリスト</a>'+ext('/account','ログイン'))}
   ${footerGroup('ガイド','<a href="#guide/size">サイズガイド</a><a href="#guide/care">お手入れ方法</a><a href="#guide/shipping">お支払いと配送</a>')}
   ${footerGroup('ソーシャルメディア','<a href="'+insta+'" target="_blank" rel="noopener">Instagram</a>')}
