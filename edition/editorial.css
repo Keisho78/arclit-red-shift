@@ -51,10 +51,8 @@ header .onlymob svg,.bar .onlymob svg{width:16px;height:16px;stroke-width:1.45}
 .opening,.closing{aspect-ratio:16/9}
 .diptych{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
 .diptych .scene{aspect-ratio:4/5}
-.scene.case img{transform:translateY(-6.8%) scale(1.165)}
 .scene.case:after{background:linear-gradient(transparent,#0007);inset:78% 0 0}
 .diptych .ear{background:#050710}
-.ear img{object-fit:cover;height:94%;margin-top:7.5%;mask-image:linear-gradient(transparent,black 11%)}
 .collection .rail{margin:0;min-width:0;padding:16px 0}
 .collection .rail .track{grid-auto-columns:calc((100% - 8px)/5);gap:2px;padding:0}
 .card .surface{aspect-ratio:0.71}

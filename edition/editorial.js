@@ -1,10 +1,11 @@
 'use strict';
 
-function visual({to,photo,portrait,alt,action,heading,copy,kind='',lead=false}){
+function visual({to,photo,portrait,alt,action,heading,copy,kind='',lead=false,productShot}){
  const source=portrait?`<source media="(max-width:760px)" srcset="${media(portrait)}">`:'';
  const priority=lead?'fetchpriority="high"':'loading="lazy"';
  return `<a data-editorial href="${to}" class="scene ${kind}">
   <picture>${source}<img src="${media(photo)}" ${priority} decoding="async" alt="${alt}"></picture>
+  ${productShot?`<span class="on-set" aria-hidden="true"><span class="proof"><img loading="${lead?'eager':'lazy'}" src="${media(productShot)}" alt=""></span></span>`:''}
   ${heading?`<h2>${heading}</h2>`:''}
   <div class="scene-copy">
    ${copy?`<p>${copy}</p>`:''}
@@ -17,20 +18,20 @@ function renderCollectionHome(){
  const [bracelet,cuban,tennis]=featured;
  const showcase=selection([...new Set([...groups,...catalog.map(p=>p.id)])]);
  const opening=visual({
-  lead:true,kind:'opening',to:href(bracelet),photo:'wrist-wide',portrait:'wrist-portrait',
+  lead:true,kind:'opening',to:href(bracelet),photo:'hand-d',portrait:'hand-m',productShot:'rs12-hero',
   alt:'ゴールドのVault Bracelet 20mmを着けた手元',
   copy:'ヴォルト ブレスレット 20mm',action:'詳しく見る'
  });
  const chains=[
-  {to:href(cuban),photo:'cuban',alt:'ゴールドのキューバンチェーン',action:'キューバンチェーン 20mm'},
-  {to:href(tennis),photo:'tennis',alt:'首元に沿うシルバーのテニスチェーン',action:'テニスチェーン 4mm'}
+  {to:href(cuban),kind:'coil',photo:'garnet',productShot:'tone-gold-rs01',alt:'ゴールドのキューバンチェーン',action:'キューバンチェーン 20mm'},
+  {to:href(tennis),kind:'on-model',photo:'tennis9',alt:'首元に沿うシルバーのテニスチェーン',action:'テニスチェーン 4mm'}
  ];
  const details=[
-  {to:href(bracelet),photo:'vault-box',kind:'case',alt:'黒いARCLITの箱に収めたゴールドのブレスレット。箱は撮影イメージです',action:'ヴォルト ブレスレット'},
-  {to:'#shop/earrings',photo:'earring',kind:'ear',alt:'耳のオブジェに飾ったWhite Crossピアス',action:'ピアスコレクション'}
+  {to:href(bracelet),photo:'case-empty',kind:'case',productShot:'rs12-hero',alt:'黒いARCLITの箱に収めたゴールドのブレスレット。箱は撮影イメージです',action:'ヴォルト ブレスレット'},
+  {to:'#shop/earrings',photo:'walnut',kind:'ear',productShot:'rs22-hero',alt:'耳のオブジェに飾ったWhite Crossピアス',action:'ピアスコレクション'}
  ];
  const closing=visual({
-  kind:'closing',to:'#looks',photo:'street',alt:'夜の街に光が差すエントランスのイメージ',
+  kind:'closing',to:'#looks',photo:'facade',alt:'木の格子と軒先を夕方の光が照らす街並みのイメージ',
   heading:'アークリット<br><span>ルックブック</span>',copy:'幅20mmのキューバンチェーンと、<br>4mmのテニスチェーン。首元での<br>見え方を着用写真でご紹介します。',action:'ルックブックを見る'
  });
  const pair=(items,label)=>`<section class="diptych" aria-label="${label}">${items.map(visual).join('')}</section>`;
