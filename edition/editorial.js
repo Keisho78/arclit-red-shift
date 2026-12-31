@@ -1,11 +1,10 @@
 'use strict';
 
-function visual({to,photo,portrait,alt,action,heading,copy,kind='',lead=false,productShot}){
+function visual({to,photo,portrait,alt,action,heading,copy,kind='',lead=false}){
  const source=portrait?`<source media="(max-width:760px)" srcset="${media(portrait)}">`:'';
  const priority=lead?'fetchpriority="high"':'loading="lazy"';
  return `<a data-editorial href="${to}" class="scene ${kind}">
   <picture>${source}<img src="${media(photo)}" ${priority} decoding="async" alt="${alt}"></picture>
-  ${productShot?`<span class="on-set" aria-hidden="true"><span class="proof"><img loading="${lead?'eager':'lazy'}" src="${media(productShot)}" alt=""></span></span>`:''}
   ${heading?`<h2>${heading}</h2>`:''}
   <div class="scene-copy">
    ${copy?`<p>${copy}</p>`:''}
@@ -18,17 +17,17 @@ function renderCollectionHome(){
  const [bracelet,cuban,tennis]=featured;
  const showcase=selection([...new Set([...groups,...catalog.map(p=>p.id)])]);
  const opening=visual({
-  lead:true,kind:'opening',to:href(bracelet),photo:'hand-d',portrait:'hand-m',productShot:'rs12-hero',
+  lead:true,kind:'opening',to:href(bracelet),photo:'vault-wide-v3',portrait:'vault-mobile-v3',
   alt:'ゴールドのVault Bracelet 20mmを着けた手元',
   copy:'ヴォルト ブレスレット 20mm',action:'詳しく見る'
  });
  const chains=[
-  {to:href(cuban),kind:'coil',photo:'garnet',productShot:'tone-gold-rs01',alt:'ゴールドのキューバンチェーン',action:'キューバンチェーン 20mm'},
-  {to:href(tennis),kind:'on-model',photo:'tennis9',alt:'首元に沿うシルバーのテニスチェーン',action:'テニスチェーン 4mm'}
+  {to:href(cuban),kind:'coil',photo:'cuban-worn-v3',alt:'黒いTシャツに合わせたゴールドのキューバンチェーン 20mm',action:'キューバンチェーン 20mm'},
+  {to:href(tennis),kind:'on-model',photo:'tennis-worn-v3',alt:'首元に沿うシルバーのテニスチェーン',action:'テニスチェーン 4mm'}
  ];
  const details=[
-  {to:href(bracelet),photo:'case-empty',kind:'case',productShot:'rs12-hero',alt:'黒いARCLITの箱に収めたゴールドのブレスレット。箱は撮影イメージです',action:'ヴォルト ブレスレット'},
-  {to:'#shop/earrings',photo:'walnut',kind:'ear',productShot:'rs22-hero',alt:'耳のオブジェに飾ったWhite Crossピアス',action:'ピアスコレクション'}
+  {to:href(bracelet),photo:'vault-case-v3',kind:'case',alt:'黒いARCLITの箱に収めたゴールドのブレスレット。箱は撮影イメージです',action:'ヴォルト ブレスレット'},
+  {to:'#shop/earrings',photo:'cross-worn-v3',kind:'ear',alt:'耳元に着けたシルバーのWhite Crossピアス',action:'ピアスコレクション'}
  ];
  const closing=visual({
   kind:'closing',to:'#looks',photo:'facade',alt:'木の格子と軒先を夕方の光が照らす街並みのイメージ',

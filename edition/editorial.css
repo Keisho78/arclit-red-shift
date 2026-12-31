@@ -116,3 +116,8 @@ footer{background:black;color:white;display:grid;grid-template-columns:minmax(0,
  .directory a{line-height:20px}
  .policy{font-size:10px;line-height:12px;letter-spacing:0}
 }
+.closing picture img{filter:brightness(.81) saturate(.76);transform:scale(1.14)}
+.diptych .coil img,.diptych .on-model img{object-position:50% 100%}
+.diptych .ear:after{background:linear-gradient(transparent,#0009)}
+.diptych .coil:after,.diptych .on-model:after{inset:82% 0 0}
+.diptych .on-model img{transform:scale(1.12);transform-origin:50% 100%}
