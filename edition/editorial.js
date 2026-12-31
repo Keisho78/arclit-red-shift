@@ -19,19 +19,19 @@ function renderCollectionHome(){
  const opening=visual({
   lead:true,kind:'opening',to:href(bracelet),photo:'wrist-wide',portrait:'wrist-portrait',
   alt:'ゴールドのVault Bracelet 20mmを着けた手元',
-  copy:'Vault Bracelet 20mm',action:'Discover'
+  copy:'ヴォルト ブレスレット 20mm',action:'詳しく見る'
  });
  const chains=[
-  {to:href(cuban),photo:'cuban',alt:'ゴールドのキューバンチェーン',action:cuban.p.name},
-  {to:href(tennis),photo:'tennis',alt:'首元に沿うシルバーのテニスチェーン',action:tennis.p.name}
+  {to:href(cuban),photo:'cuban',alt:'ゴールドのキューバンチェーン',action:'キューバンチェーン 20mm'},
+  {to:href(tennis),photo:'tennis',alt:'首元に沿うシルバーのテニスチェーン',action:'テニスチェーン 4mm'}
  ];
  const details=[
-  {to:href(bracelet),photo:'vault-box',kind:'case',alt:'黒いARCLITの箱に収めたゴールドのブレスレット。箱は撮影イメージです',action:'Vault Bracelet'},
-  {to:'#shop/earrings',photo:'earring',kind:'ear',alt:'耳のオブジェに飾ったWhite Crossピアス',action:'Earrings'}
+  {to:href(bracelet),photo:'vault-box',kind:'case',alt:'黒いARCLITの箱に収めたゴールドのブレスレット。箱は撮影イメージです',action:'ヴォルト ブレスレット'},
+  {to:'#shop/earrings',photo:'earring',kind:'ear',alt:'耳のオブジェに飾ったWhite Crossピアス',action:'ピアスコレクション'}
  ];
  const closing=visual({
   kind:'closing',to:'#looks',photo:'street',alt:'夜の街に光が差すエントランスのイメージ',
-  heading:'Arclit Lookbook',copy:'太いチェーンと、細い一連の光。<br>ふたりの着こなしで見るジュエリー。',action:'Explore the lookbook'
+  heading:'アークリット<br><span>ルックブック</span>',copy:'幅20mmのキューバンチェーンと、<br>4mmのテニスチェーン。首元での<br>見え方を着用写真でご紹介します。',action:'ルックブックを見る'
  });
  const pair=(items,label)=>`<section class="diptych" aria-label="${label}">${items.map(visual).join('')}</section>`;
  return `<div class="collection"><h1 class="sr">ARCLIT</h1>${opening}${pair(chains,'ネックレス')}${rail(showcase)}${pair(details,'ブレスレットとピアス')}${closing}</div>`;
@@ -41,15 +41,15 @@ const insta='https://www.instagram.com/arclit.jp/';
 const footerGroup=(name,links)=>`<section><h3>${name}</h3>${links}</section>`;
 $('footer').innerHTML=`
  <aside class="follow">
-  <h2>新作とスタイリングを、<br>ARCLITのInstagramでご紹介しています。</h2>
-  <a href="${insta}" rel="noopener" target="_blank"><span>@arclit.jp</span><b>Instagram ${arrow}</b></a>
+  <h2>アークリットの公式Instagramでは、新作のジュエリーや、ネックレスとブレスレットのコーディネートをご紹介しています。</h2>
+  <a href="${insta}" rel="noopener" target="_blank"><span>@arclit.jp</span><b>フォロー</b></a>
  </aside>
  <nav class="directory" aria-label="フッターナビゲーション">
-  ${footerGroup('Shop',catlinks)}
-  ${footerGroup('Customer Service',contact+ext('/policies/shipping-policy','配送について')+ext('/policies/refund-policy','返品・返金')+ext('/policies/legal-notice','特定商取引法に基づく表記')+ext('/account','ログイン'))}
-  ${footerGroup('Guides','<a href="#guide/size">サイズガイド</a><a href="#guide/care">お手入れ方法</a><a href="#guide/shipping">お支払いと配送</a>')}
-  ${footerGroup('Arclit','<a href="#looks">Lookbook</a><a href="#wishlist">Wishlist</a><a href="'+insta+'" target="_blank" rel="noopener">Instagram</a>')}
+  ${footerGroup('アークリット','<a href="#shop/all">すべての商品</a><a href="#shop/new">新着情報</a><a href="#looks">ルックブック</a><a href="#shop/necklaces">ネックレス</a><a href="#shop/bracelets">ブレスレット</a><a href="#shop/earrings">ピアス</a>'+ext('/policies/legal-notice','特定商取引法に基づく表記')+ext('/policies/privacy-policy','プライバシーポリシー')+ext('/policies/terms-of-service','ご利用規約'))}
+  ${footerGroup('カスタマーサービス',contact+ext('/policies/shipping-policy','配送について')+'<a href="#guide/shipping">お支払い方法</a>'+ext('/policies/refund-policy','返品について')+'<a href="#wishlist">ウィッシュリスト</a>'+ext('/account','ログイン'))}
+  ${footerGroup('ガイド','<a href="#guide/size">サイズガイド</a><a href="#guide/care">お手入れ方法</a><a href="#guide/shipping">お支払いと配送</a>')}
+  ${footerGroup('ソーシャルメディア','<a href="'+insta+'" target="_blank" rel="noopener">Instagram</a>')}
  </nav>
- <a href="#home" class="footer-brand" aria-label="ARCLIT ホーム">${brand}</a>
- <div class="policy"><span>© ARCLIT</span>${ext('/policies/terms-of-service','Terms & Conditions')}${ext('/policies/privacy-policy','Privacy Policy')}</div>`;
+ <a href="#home" class="footer-brand" aria-label="ARCLIT ホーム"><svg viewBox="0 0 1000 129" aria-hidden="true"><text x="0" y="124" textLength="1000" lengthAdjust="spacingAndGlyphs">ARCLIT</text></svg></a>
+ <div class="policy"><span>© ARCLIT</span>${ext('/policies/terms-of-service','ご利用規約')}${ext('/policies/privacy-policy','プライバシーポリシー')}</div>`;
 route();

@@ -132,7 +132,7 @@ dialog[open]{animation:panel .22s ease-out}
 .zoom img.silver{filter:grayscale(1) brightness(1.05)}
 .surface img.chain{transform-origin:center top;transform:scale(.87)}
 .pictures .surface img.chain{transform:scale(.81)}
-.surface:has(.chain) small{left:50%;transform:translateX(-50%)}
+.card .surface img.chain{transform:scale(.69)}
 .surface img.blend{mask-image:radial-gradient(ellipse 68% 71%,black 61%,transparent 80%)}
 .surface img.isolated.blend{mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent),linear-gradient(transparent,#000 7% 93%,transparent);mask-composite:intersect}
 @media(min-width:761px){.info:has(details[open]){position:sticky;top:0;min-height:0;padding-top:94px}.info{min-height:min(100svh,1150px)}.pdp:has(details[open]) .info{align-self:start;max-height:100svh;overflow:auto;justify-content:flex-start;scrollbar-width:thin}}
@@ -183,7 +183,7 @@ dialog[open]{animation:panel .22s ease-out}
 @media(min-width:761px) and (max-width:1050px){.track{grid-auto-columns:calc((100% - 6px)/4)}}
 @media(max-width:760px){
  #news{padding-block:4px}
- #news strong,#news span{margin:0;display:block}
+ #news strong{display:inline}
  header .left{gap:0;margin-left:-4px}
  header .left button{width:24px}
  header .left button+button svg{transform:translateX(-5px)}
