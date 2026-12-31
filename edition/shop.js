@@ -169,8 +169,12 @@ function guides(k){
  return `<article class="article"><h1>${h}</h1>${rows.map(([t,x])=>`<h2>${t}</h2><p>${x}</p>`).join('')}<div class="textlink">${contact}</div></article>`
 }
 function looks(){
- const shots=[['bracelet-tailored','rs12'],['tennis9','tennis'],['rs01-men','rs01'],['rs01-women','rs01'],['tennis8','tennis'],['tennis3','tennis'],['watch7','watch'],['watch8','watch']];
- return `<section class="looks"><h1>ルックブック</h1><div class="portraits">${shots.map(([k,id])=>`<div class="portrait"><a href="${href(initial(id))}"><img loading="lazy" src="${media(k)}" alt="${pBy(id).name}の着用イメージ"><div class="between">${pBy(id).name} ${arrow}</div></a></div>`).join('')}</div></section>${rail(selection(groups),'Shop the collection')}`
+ const shots=[['cuban-neck','rs01-1'],['tennis-neck','tennis-0'],['bracelet-tailored','rs12-0'],['vault-mobile-v3','rs12-0']];
+ const portraits=shots.map(([k,key])=>{
+  const e=item(key);
+  return `<div class="portrait"><a href="${href(e)}"><img loading="lazy" src="${media(k)}" alt="${title(e)}の着用イメージ"><div class="between">${title(e)} ${arrow}</div></a></div>`;
+ }).join('');
+ return `<section class="looks"><h1>ルックブック</h1><div class="portraits">${portraits}</div></section>${rail(selection(groups),'Shop the collection')}`
 }
 function toast(txt){const n=$('#notify');n.textContent=txt;n.className='on';clearTimeout(timer);timer=setTimeout(()=>n.className='',1600)}
 function toggleOpt(){const el=$('.optlist');if(el){el.hidden=!el.hidden;$('.choose').setAttribute('aria-expanded',!el.hidden)}}

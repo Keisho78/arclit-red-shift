@@ -118,6 +118,8 @@ footer{background:black;color:white;display:grid;grid-template-columns:minmax(0,
 }
 .closing picture img{filter:brightness(.81) saturate(.76);transform:scale(1.14)}
 .diptych .coil img,.diptych .on-model img{object-position:50% 100%}
-.diptych .ear:after{background:linear-gradient(transparent,#0009)}
-.diptych .coil:after,.diptych .on-model:after{inset:82% 0 0}
-.diptych .on-model img{transform:scale(1.12);transform-origin:50% 100%}
+.diptych .ear img{transform:scale(1.17)}
+.coil .scene-copy,.on-model .scene-copy{bottom:clamp(11px,calc(3.5vw - 12px),24px)}
+@media(max-width:760px){
+ .coil .scene-copy,.on-model .scene-copy{bottom:clamp(11px,calc(7vw - 12px),24px)}
+}
