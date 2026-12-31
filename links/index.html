@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f9f9f9">
+<title>ARCLIT — Necklaces &amp; Bracelets | Design Preview</title>
+<link rel="preload" href="../edition/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body id="start">
+<a class="skip" href="#products">商品を見る</a>
+<header>
+ <a class="logo" href="#start" aria-label="ARCLIT ホーム"></a>
+ <nav class="tools" aria-label="ストア">
+  <button data-page="account" aria-label="アカウント"></button>
+  <button data-page="find" aria-label="検索"></button>
+  <button data-page="bag" aria-label="カート"></button>
+ </nav>
+</header>
+<nav class="quick" aria-label="メインメニュー">
+ <button id="toggle" aria-controls="chooser" aria-expanded="false">PRODUCTS</button>
+ <a href="#about">ABOUT</a><a href="#topics">TOPICS</a><button data-page="size">SIZE GUIDE</button>
+</nav>
+<div id="chooser" hidden><div><strong>PRODUCTS</strong><div class="choices"></div></div></div>
+<main>
+ <section class="hero" aria-label="ARCLIT キャンペーン">
+  <div class="slides"></div>
+  <button class="motion" aria-label="スライドを一時停止"></button>
+ </section>
+ <h1 class="big-logo" aria-label="ARCLIT"></h1>
+ <section class="catalogue" aria-label="コレクション">
+  <div class="statement">
+   <h2>Necklaces &amp; Bracelets.<br>Ice on your terms.</h2>
+   <p>首元に一本。手元にひとつ。<br>重ね方は、あなた次第。</p>
+  </div>
+  <div id="products"></div>
+ </section>
+ <section id="about">
+  <div class="about-art"></div>
+  <div class="about-body">
+   <h2>About.</h2>
+   <p>ARCLITは、ネックレスとブレスレットを揃えたジュエリーブランドです。<br>私たちが惹かれるのは、音楽やストリートの中で、一人ひとりがチェーンを自分のものにしていく姿です。<br>白いTシャツの襟に沿わせる、細いテニスチェーン。黒いジャケットの袖からのぞく、幅のあるキューバンリンク。幅や長さ、肌に触れる位置が少し変わるだけで、同じ服でも印象は変わります。<br>まずは、いつもの服に合わせたい一本から。首元と手元で、自分の好きなバランスを探してみてください。</p>
+   <button data-page="story">view more</button>
+  </div>
+ </section>
+ <section id="topics">
+  <div class="topic-head"><h2>Topics.</h2><button data-page="articles">view more</button></div>
+  <div class="news"></div>
+ </section>
+</main>
+<footer>
+ <div class="ticker" aria-hidden="true"></div>
+ <div class="paths"></div>
+ <a class="social" href="https://www.instagram.com/arclit.jp/" target="_blank" rel="noopener">@arclit.jp</a>
+ <div class="gallery" aria-label="Instagram 写真の配置イメージ"></div>
+ <div class="legal"><small>© ARCLIT</small><nav aria-label="ストア情報"></nav></div>
+ <div class="end-logo" aria-hidden="true"></div>
+</footer>
+<dialog aria-labelledby="panel-title"><div class="modal-head"><h2 id="panel-title"></h2><button id="close" aria-label="閉じる">×</button></div><div class="content"></div></dialog>
+<script src="data.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
