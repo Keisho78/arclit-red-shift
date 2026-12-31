@@ -22,7 +22,7 @@ function renderCollectionHome(){
   copy:'ヴォルト ブレスレット 20mm',action:'詳しく見る'
  });
  const chains=[
-  {to:href(cuban),kind:'coil',photo:'vault-backdrop',alt:'ボルドーのベルベットに沿うゴールドのキューバンチェーン 20mm',action:'キューバンチェーン 20mm'},
+  {to:href(cuban),kind:'coil',photo:'vault-silver-velvet',alt:'ボルドーのベルベットに沿うシルバーのキューバンチェーン 20mm',action:'キューバンチェーン 20mm'},
   {to:href(tennis),kind:'on-model',photo:'tennis-round',alt:'首元に沿うシルバーのテニスチェーン',action:'テニスチェーン 4mm'}
  ];
  const details=[

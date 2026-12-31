@@ -9,8 +9,8 @@ const yen=n=>'¥'+n.toLocaleString('ja-JP'), live='https://arclit.store';
 const cats={all:['すべてを見る','すべての商品'],new:['新着情報','新着'],bracelets:['ブレスレット','ブレスレット ブレスレッド'],necklaces:['ネックレス','ネックレス チェーン'],pendants:['ペンダント','ペンダント'],rings:['リング','リング 指輪'],earrings:['ピアス','ピアス'],watches:['時計','時計'],eyewear:['アイウェア','メガネ 眼鏡 サングラス']};
 const pBy=id=>catalog.find(p=>p.id===id);
 const newIds=['rs02','rs15','rs07','watch'];
-// Keep featured finishes aligned with the active ads.
-const featuredKeys=['rs12-0','rs01-1','tennis-0'];
+// Use the same finish for editorial photos, product cards and links.
+const featuredKeys=['rs12-0','rs01-0','tennis-0'];
 const groups=['rs12','rs01','tennis','rs02','rs11','rs09','rs10','rs18','rs14','rs15','rs22','rs04','watch'];
 const sorts=['おすすめ順','価格の安い順','価格の高い順','商品名順'];
 const entries=catalog.flatMap(p=>(p.id==='tennis'?[p.v[0]]:p.v).map((v,i)=>({...v,p,i,key:p.id+'-'+i})));
@@ -169,7 +169,7 @@ function guides(k){
  return `<article class="article"><h1>${h}</h1>${rows.map(([t,x])=>`<h2>${t}</h2><p>${x}</p>`).join('')}<div class="textlink">${contact}</div></article>`
 }
 function looks(){
- const shots=[['vault-neckline','rs01-1'],['tennis-round','tennis-0'],['bracelet-tailored','rs12-0'],['vault-mobile-v3','rs12-0']];
+ const shots=[['vault-silver-neck','rs01-0'],['tennis-round','tennis-0'],['bracelet-tailored','rs12-0'],['vault-mobile-v3','rs12-0']];
  const portraits=shots.map(([k,key])=>{
   const e=item(key);
   return `<div class="portrait"><a href="${href(e)}"><img loading="lazy" src="${media(k)}" alt="${title(e)}の着用イメージ"><div class="between">${title(e)} ${arrow}</div></a></div>`;
