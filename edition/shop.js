@@ -169,7 +169,7 @@ function guides(k){
  return `<article class="article"><h1>${h}</h1>${rows.map(([t,x])=>`<h2>${t}</h2><p>${x}</p>`).join('')}<div class="textlink">${contact}</div></article>`
 }
 function looks(){
- const shots=[['cuban-neck','rs01-1'],['tennis-neck','tennis-0'],['bracelet-tailored','rs12-0'],['vault-mobile-v3','rs12-0']];
+ const shots=[['vault-neckline','rs01-1'],['tennis-round','tennis-0'],['bracelet-tailored','rs12-0'],['vault-mobile-v3','rs12-0']];
  const portraits=shots.map(([k,key])=>{
   const e=item(key);
   return `<div class="portrait"><a href="${href(e)}"><img loading="lazy" src="${media(k)}" alt="${title(e)}の着用イメージ"><div class="between">${title(e)} ${arrow}</div></a></div>`;
