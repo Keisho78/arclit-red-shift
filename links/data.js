@@ -16,7 +16,7 @@ const pieces = [
         "opt": "シルバー",
         "label": "シルバー",
         "price": 19800,
-        "pic": "rs12-hero"
+        "pic": "rs12-silver-view2"
       }
     ]
   },

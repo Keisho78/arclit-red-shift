@@ -201,7 +201,6 @@ dialog::backdrop{background:#201b1866}dialog[open]{animation:reveal .2s ease-out
 .grid button{font-size:12px}
 .grid b{display:block;line-height:1.4;margin-top:10px;font-size:14px;letter-spacing:0}
 .prod{aspect-ratio:4/5;height:auto;object-fit:contain;background:#fff;filter:brightness(.966)}
-.grey{filter:none brightness(.966)}
 .cta,select,input{display:block;width:100%;font-size:16px;line-height:1.45;padding:14px 0;border-bottom:1px solid var(--ink);margin:0 0 20px}
 .cta{font-weight:700}input,select{cursor:auto}
 .detail .prod{height:38svh}

@@ -92,7 +92,7 @@ document.addEventListener('focusin',e=>{if(!chooser.hidden&&!e.target.closest('#
 const yen=n=>'¥'+n.toLocaleString('ja-JP');
 const bag=new Map();
 const pick=id=>pieces.find(p=>p.id===id);
-const choicePic=(p,v)=>`<img class="prod ${p.id==='rs12'&&v.label==='シルバー'?'grey':''}" src="${asset(v.pic)}" alt="${p.name} ${v.label}">`;
+const choicePic=(p,v)=>`<img class="prod" src="${asset(v.pic)}" alt="${p.name} ${v.label}">`;
 const grid=ps=>`<div class="grid">${ps.map(p=>`<button data-page="piece-${p.id}">${choicePic(p,p.variants[0])}<b>${p.name}</b>${yen(p.variants[0].price)}${p.id==='tennis'?'〜':''}</button>`).join('')||'該当する商品がありません。'}</div>`;
 const go=(id,text)=>`<button data-page="${id}" class="cta">${text} →</button>`;
 function render(id){
